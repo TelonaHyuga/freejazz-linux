@@ -2,6 +2,7 @@
 # English version for linux
 
  Original: https://github.com/fraustiz/freejazz
+ 
  Copyright (c): fraustiz
 
  Copyright (c): TelonaHyuga
