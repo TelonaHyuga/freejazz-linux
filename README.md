@@ -7,10 +7,12 @@
 
  Copyright (c): TelonaHyuga
 
-
  Build cli: cargo build --release -p freejazz-cli
  
  Build gui: cargo build --release -p freejazz
+
+ **Project was save semi windows files, but dont have compilation for windows**
+ 
 # Freejazz
 
 Configurateur Windows natif pour le clavier magnétique **Ajazz AK980 Max** (USB `0C45:8043`).
