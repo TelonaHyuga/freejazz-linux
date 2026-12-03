@@ -1,7 +1,10 @@
 
 # English version for linux
 
- Original: https://github.com/fraustiz/freejazz?tab=readme-ov-file
+ Original: https://github.com/fraustiz/freejazz
+ Copyright (c): fraustiz
+
+ Copyright (c): TelonaHyuga
 
  Build cli: cargo build --release -p freejazz-cli
  Build gui: cargo build --release -p freejazz
