@@ -2,24 +2,18 @@
   {
     "mode": 1,
     "name": "静态恒亮",
-    "fr": "Statique constant",
+    "fr": "Static",
     "hasColor": true,
-    "colorModes": [
-      0,
-      1
-    ],
+    "colorModes": [0, 1],
     "hasSpeed": false,
     "hasDirection": false
   },
   {
     "mode": 2,
     "name": "单点亮",
-    "fr": "Point lumineux unique",
+    "fr": "Single point",
     "hasColor": true,
-    "colorModes": [
-      0,
-      1
-    ],
+    "colorModes": [0, 1],
     "hasSpeed": true,
     "defaultSpeed": 3,
     "hasDirection": false
@@ -27,12 +21,9 @@
   {
     "mode": 3,
     "name": "单熄灭",
-    "fr": "Extinction unique",
+    "fr": "Single off",
     "hasColor": true,
-    "colorModes": [
-      0,
-      1
-    ],
+    "colorModes": [0, 1],
     "hasSpeed": true,
     "defaultSpeed": 3,
     "hasDirection": false
@@ -40,12 +31,9 @@
   {
     "mode": 4,
     "name": "繁星点点",
-    "fr": "Étoiles scintillantes",
+    "fr": "Twinkling stars",
     "hasColor": true,
-    "colorModes": [
-      0,
-      1
-    ],
+    "colorModes": [0, 1],
     "hasSpeed": true,
     "defaultSpeed": 3,
     "hasDirection": false
@@ -53,12 +41,9 @@
   {
     "mode": 5,
     "name": "漫天飞雪",
-    "fr": "Neige tombante",
+    "fr": "Falling snow",
     "hasColor": true,
-    "colorModes": [
-      0,
-      1
-    ],
+    "colorModes": [0, 1],
     "hasSpeed": true,
     "defaultSpeed": 3,
     "hasDirection": false
@@ -66,7 +51,7 @@
   {
     "mode": 6,
     "name": "百花争艳",
-    "fr": "Fleurs en floraison",
+    "fr": "Blooming flowers",
     "hasColor": false,
     "colorModes": [],
     "hasSpeed": true,
@@ -76,12 +61,9 @@
   {
     "mode": 7,
     "name": "动态呼吸",
-    "fr": "Respiration dynamique",
+    "fr": "Dynamic breathing",
     "hasColor": true,
-    "colorModes": [
-      0,
-      1
-    ],
+    "colorModes": [0, 1],
     "hasSpeed": true,
     "defaultSpeed": 3,
     "hasDirection": false
@@ -89,7 +71,7 @@
   {
     "mode": 8,
     "name": "光谱循环",
-    "fr": "Cycle spectral",
+    "fr": "Spectrum cycle",
     "hasColor": false,
     "colorModes": [],
     "hasSpeed": true,
@@ -99,12 +81,9 @@
   {
     "mode": 9,
     "name": "彩泉涌动",
-    "fr": "Fontaine colorée",
+    "fr": "Colour fountain",
     "hasColor": true,
-    "colorModes": [
-      0,
-      1
-    ],
+    "colorModes": [0, 1],
     "hasSpeed": true,
     "defaultSpeed": 3,
     "hasDirection": false
@@ -112,66 +91,45 @@
   {
     "mode": 10,
     "name": "多彩纵横",
-    "fr": "Multicolore",
+    "fr": "Multicolour",
     "hasColor": true,
-    "colorModes": [
-      0,
-      1
-    ],
+    "colorModes": [0, 1],
     "hasSpeed": true,
     "defaultSpeed": 3,
     "hasDirection": true,
-    "directions": [
-      2,
-      3
-    ],
+    "directions": [2, 3],
     "defaultDirection": 3
   },
   {
     "mode": 11,
     "name": "随波逐流",
-    "fr": "Suivre le courant",
+    "fr": "Follow the current",
     "hasColor": true,
-    "colorModes": [
-      0,
-      1
-    ],
+    "colorModes": [0, 1],
     "hasSpeed": true,
     "defaultSpeed": 3,
     "hasDirection": true,
-    "directions": [
-      1,
-      0
-    ],
+    "directions": [1, 0],
     "defaultDirection": 0
   },
   {
     "mode": 12,
     "name": "峰回路转",
-    "fr": "Virages sinueux",
+    "fr": "Winding turns",
     "hasColor": true,
-    "colorModes": [
-      0,
-      1
-    ],
+    "colorModes": [0, 1],
     "hasSpeed": true,
     "defaultSpeed": 3,
     "hasDirection": true,
-    "directions": [
-      1,
-      0
-    ],
+    "directions": [1, 0],
     "defaultDirection": 0
   },
   {
     "mode": 13,
     "name": "一触即发",
-    "fr": "Prêt à déclencher",
+    "fr": "Ready to trigger",
     "hasColor": true,
-    "colorModes": [
-      0,
-      1
-    ],
+    "colorModes": [0, 1],
     "hasSpeed": true,
     "defaultSpeed": 3,
     "hasDirection": false
@@ -179,12 +137,9 @@
   {
     "mode": 14,
     "name": "一石二鸟",
-    "fr": "Un coup, deux oiseaux",
+    "fr": "One stone, two birds",
     "hasColor": true,
-    "colorModes": [
-      0,
-      1
-    ],
+    "colorModes": [0, 1],
     "hasSpeed": true,
     "defaultSpeed": 3,
     "hasDirection": false
@@ -192,12 +147,9 @@
   {
     "mode": 15,
     "name": "涟漪扩散",
-    "fr": "Ondes de diffusion",
+    "fr": "Ripple spread",
     "hasColor": true,
-    "colorModes": [
-      0,
-      1
-    ],
+    "colorModes": [0, 1],
     "hasSpeed": true,
     "defaultSpeed": 3,
     "hasDirection": false
@@ -205,30 +157,21 @@
   {
     "mode": 16,
     "name": "川流不息",
-    "fr": "Flux continu",
+    "fr": "Continuous flow",
     "hasColor": true,
-    "colorModes": [
-      0,
-      1
-    ],
+    "colorModes": [0, 1],
     "hasSpeed": true,
     "defaultSpeed": 3,
     "hasDirection": true,
-    "directions": [
-      1,
-      0
-    ],
+    "directions": [1, 0],
     "defaultDirection": 0
   },
   {
     "mode": 17,
     "name": "重峦叠嶂",
-    "fr": "Montagnes superposées",
+    "fr": "Layered mountains",
     "hasColor": true,
-    "colorModes": [
-      0,
-      1
-    ],
+    "colorModes": [0, 1],
     "hasSpeed": true,
     "defaultSpeed": 3,
     "hasDirection": false
@@ -236,30 +179,21 @@
   {
     "mode": 18,
     "name": "斜风细雨",
-    "fr": "Vent léger et pluie",
+    "fr": "Light wind and rain",
     "hasColor": true,
-    "colorModes": [
-      0,
-      1
-    ],
+    "colorModes": [0, 1],
     "hasSpeed": true,
     "defaultSpeed": 3,
     "hasDirection": true,
-    "directions": [
-      1,
-      0
-    ],
+    "directions": [1, 0],
     "defaultDirection": 0
   },
   {
     "mode": 19,
     "name": "来回穿梭",
-    "fr": "Aller-retour",
+    "fr": "Back and forth",
     "hasColor": true,
-    "colorModes": [
-      0,
-      1
-    ],
+    "colorModes": [0, 1],
     "hasSpeed": true,
     "defaultSpeed": 3,
     "hasDirection": false
@@ -267,7 +201,7 @@
   {
     "mode": 128,
     "name": "自定义",
-    "fr": "Personnalisé",
+    "fr": "Custom",
     "hasColor": true,
     "colorModes": [],
     "hasSpeed": false,

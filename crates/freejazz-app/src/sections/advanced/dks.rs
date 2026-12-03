@@ -4,14 +4,14 @@ use freejazz_protocol::blocks::dks::{DksEntry, DksTable, MAX_DKS_SLOT};
 use freejazz_protocol::blocks::keys::{KeyKind, KeyMap};
 
 pub const STAGES: [&str; 4] = [
-    "Début de course",
-    "Fond de touche",
-    "Remontée depuis le fond",
-    "Fin de remontée",
+    "Start of travel",
+    "Bottom of key",
+    "Release from bottom",
+    "End of release",
 ];
 
 /// Cell values: bit 0 = triggered, bit 1 = held.
-pub const CELL_NAMES: [&str; 4] = ["", "Déclenche", "Maintient", "Les deux"];
+pub const CELL_NAMES: [&str; 4] = ["", "Triggers", "Holds", "Both"];
 
 /// The first slot neither the table nor a key refers to.
 pub fn free_slot(table: &DksTable, keys: &KeyMap) -> Option<u8> {
@@ -45,7 +45,7 @@ pub fn set_points(e: &mut DksEntry, start: u8, bottom: u8, max_trip_mm: f32) -> 
     let max_start = (max_trip_mm * 10.0).round() as u8 - 1;
     if bottom < 2 || start >= bottom || start > max_start {
         return Err(format!(
-            "Le point de départ doit être avant le fond (départ au plus {:.1} mm, fond d'au moins 0,2 mm)",
+            "Start point must be before the bottom (start at most {:.1} mm, bottom at least 0.2 mm)",
             f32::from(max_start) / 10.0
         ));
     }
@@ -134,4 +134,4 @@ mod tests {
         release_if_unused(&mut table, &keys, 2);
         assert!(table.0.is_empty());
     }
-}
+}   

@@ -49,10 +49,10 @@ pub const OFF: u8 = 0;
 /// Names of the `direction` values.
 pub fn direction_name(direction: u8) -> &'static str {
     match direction {
-        0 => "Vers la droite",
-        1 => "Vers la gauche",
-        2 => "Vers le haut",
-        _ => "Vers le bas",
+        0 => "Right",
+        1 => "Left",
+        2 => "Up",
+        _ => "Down",
     }
 }
 
@@ -89,9 +89,9 @@ mod tests {
     use freejazz_protocol::blocks::Rgb;
 
     #[test]
-    fn nineteen_builtin_effects_with_french_names() {
+    fn nineteen_builtin_effects_with_names() {
         assert_eq!(all().len(), 19);
-        assert_eq!(find(1).unwrap().fr, "Statique constant");
+        assert_eq!(find(1).unwrap().fr, "Static");
         assert!(find(128).is_none());
         assert!(find(10).unwrap().directions == [2, 3]);
     }

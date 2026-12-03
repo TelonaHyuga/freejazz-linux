@@ -31,23 +31,23 @@ pub struct AppState {
     pub dirty: bool,
     /// A write is in progress.
     pub busy: bool,
-    /// What « Appliquer » sent, while `busy`.
+    /// What "Apply" sent, while `busy`.
     pub sent: Option<Snapshot>,
     pub section: Section,
-    /// Last error, in French.
+    /// Last error.
     pub error: Option<String>,
-    /// The error is an interrupted write: offer « Restaurer la dernière sauvegarde ».
+    /// The error is an interrupted write: offer "Restore last backup".
     pub offer_restore: bool,
     /// Last information message (automatic backup…).
     pub notice: Option<String>,
-    /// The backup « Restaurer la dernière sauvegarde » writes: path and date.
+    /// The backup "Restore last backup" writes: path and date.
     pub restore_target: Option<(std::path::PathBuf, String)>,
     /// Edits held when a write ended in a disconnect: given back on reconnection.
     pub carried_edits: Option<Snapshot>,
     /// Raw key travel, when read.
     pub depths: Option<Box<[u16; FRAME_SLOTS]>>,
     pub mock: bool,
-    /// « Fonctions expérimentales »: unlocks the actions never sent to this keyboard
+    /// "Experimental features": unlocks the actions never sent to this keyboard
     /// (partial resets, calibration, key depth). Off at startup, never saved.
     pub experimental: bool,
     /// App profile in use (profiles stored on the PC; `max_profile` is 0 on this unit).
@@ -78,7 +78,7 @@ impl AppState {
             depths: None,
             mock,
             experimental: false,
-            profile: "Par défaut".into(),
+            profile: "Default".into(),
         }
     }
 
@@ -93,7 +93,7 @@ impl AppState {
     }
 
     /// A new baseline read after a write. `edited` follows it when the user changed
-    /// nothing since « Appliquer » (`adopt`) — otherwise the edits stay.
+    /// nothing since "Apply" (`adopt`) — otherwise the edits stay.
     fn rebase(&mut self, snapshot: Snapshot, adopt: bool) {
         let unchanged = matches!((&self.sent, &self.edited), (Some(s), Some(e)) if s == e);
         self.sent = None;
@@ -113,14 +113,14 @@ impl AppState {
         };
     }
 
-    /// « Annuler les changements »: back to what the keyboard holds.
+    /// "Revert changes": back to what the keyboard holds.
     pub fn revert(&mut self) {
         if let Some(s) = self.snapshot.take() {
             self.set_snapshot(s);
         }
     }
 
-    /// « Appliquer » pressed: what to send, if anything.
+    /// "Apply" pressed: what to send, if anything.
     pub fn begin_apply(&mut self) -> Option<Snapshot> {
         if !self.dirty || self.busy || !self.connected {
             return None;
@@ -302,7 +302,7 @@ mod tests {
         state.edited.as_mut().unwrap().led_effect.speed = 1;
         state.apply(Event::Disconnected);
         state.apply(Event::WriteInterrupted(
-            "Écriture interrompue : le clavier ne répond plus".into(),
+            "Write interrupted: the keyboard no longer responds".into(),
         ));
         state.apply(Event::Connected {
             ident: crate::mock::ident(&snapshot),
@@ -312,7 +312,7 @@ mod tests {
         assert_eq!(edited.led_effect.brightness, 2);
         assert_eq!(edited.led_effect.speed, 1);
         assert!(state.dirty);
-        // a later re-read (« Relire », restore) is a new baseline: edits dropped
+        // a later re-read ("Re-read", restore) is a new baseline: edits dropped
         state.apply(Event::Connected {
             ident: crate::mock::ident(&snapshot),
             snapshot: Box::new(snapshot),
@@ -328,8 +328,8 @@ mod tests {
         // edits waiting for a reconnection, then a write that ends while connected
         for event in [
             Event::Applied(Box::new(snapshot.clone())),
-            Event::Failed("refusé".into()),
-            Event::WriteInterrupted("Écriture interrompue : x".into()),
+            Event::Failed("refused".into()),
+            Event::WriteInterrupted("Write interrupted: x".into()),
         ] {
             state.carried_edits = Some(held.clone());
             state.apply(event);
@@ -338,8 +338,8 @@ mod tests {
         // while disconnected they wait, whatever comes before the reconnection
         state.carried_edits = Some(held);
         state.apply(Event::Disconnected);
-        state.apply(Event::WriteInterrupted("Écriture interrompue : x".into()));
-        state.apply(Event::Failed("Lecture du clavier impossible".into()));
+        state.apply(Event::WriteInterrupted("Write interrupted: x".into()));
+        state.apply(Event::Failed("Cannot read the keyboard".into()));
         assert!(state.carried_edits.is_some());
         state.apply(Event::Connected {
             ident: crate::mock::ident(&snapshot),
@@ -356,7 +356,7 @@ mod tests {
         state.begin_apply().unwrap();
         state.apply(Event::Refreshed(Box::new(snapshot.clone())));
         state.apply(Event::WriteInterrupted(
-            "Écriture interrompue : le clavier ne répond plus".into(),
+            "Write interrupted: the keyboard no longer responds".into(),
         ));
         assert!(state.offer_restore && !state.busy);
         assert!(state.dirty, "edits kept to apply again");

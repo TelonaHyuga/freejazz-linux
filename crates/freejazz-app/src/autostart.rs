@@ -4,7 +4,9 @@
 
 use std::path::Path;
 
+#[cfg(windows)]
 use windows_sys::Win32::Foundation::{ERROR_FILE_NOT_FOUND, ERROR_SUCCESS};
+#[cfg(windows)]
 use windows_sys::Win32::System::Registry::{
     HKEY_CURRENT_USER, REG_SZ, RRF_RT_REG_SZ, RegDeleteKeyValueW, RegGetValueW, RegSetKeyValueW,
 };
@@ -12,6 +14,7 @@ use windows_sys::Win32::System::Registry::{
 pub const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 pub const RUN_VALUE: &str = "Freejazz";
 
+#[cfg(windows)]
 fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(std::iter::once(0)).collect()
 }
@@ -22,57 +25,32 @@ pub fn command_for(exe: &Path) -> String {
 }
 
 /// The command stored under `key`, if any.
-pub fn registered_at(key: &str) -> Option<String> {
-    let (key, value) = (wide(key), wide(RUN_VALUE));
-    let mut buf = vec![0u16; 2048];
-    let mut size = (buf.len() * 2) as u32;
-    // SAFETY: NUL-terminated names; buffer and size agree.
-    let err = unsafe {
-        RegGetValueW(
-            HKEY_CURRENT_USER,
-            key.as_ptr(),
-            value.as_ptr(),
-            RRF_RT_REG_SZ,
-            std::ptr::null_mut(),
-            buf.as_mut_ptr().cast(),
-            &mut size,
-        )
-    };
-    if err != ERROR_SUCCESS {
-        return None;
-    }
-    let len = (size as usize / 2).saturating_sub(1);
-    Some(String::from_utf16_lossy(&buf[..len]))
-}
+#[cfg(windows)]
+pub fn registered_at(key: &str) -> Option<String> { /* текущий код */ }
 
-/// Registers (`Some(command)`) or removes (`None`) the value under `key`.
-pub fn set_at(key: &str, command: Option<&str>) -> Result<(), String> {
-    let (key, value) = (wide(key), wide(RUN_VALUE));
-    // SAFETY: NUL-terminated names; REG_SZ data carries its final NUL.
-    let err = unsafe {
-        match command {
-            Some(cmd) => {
-                let data = wide(cmd);
-                RegSetKeyValueW(
-                    HKEY_CURRENT_USER,
-                    key.as_ptr(),
-                    value.as_ptr(),
-                    REG_SZ,
-                    data.as_ptr().cast(),
-                    (data.len() * 2) as u32,
-                )
-            }
-            None => match RegDeleteKeyValueW(HKEY_CURRENT_USER, key.as_ptr(), value.as_ptr()) {
-                ERROR_FILE_NOT_FOUND => ERROR_SUCCESS,
-                e => e,
-            },
+#[cfg(not(windows))]
+pub fn registered_at(_key: &str) -> Option<String> { None }
+
+#[cfg(windows)]
+pub fn set_at(key: &str, command: Option<&str>) -> Result<(), String> { /* текущий код */ }
+
+#[cfg(not(windows))]
+pub fn set_at(_key: &str, command: Option<&str>) -> Result<(), String> {
+    let dir = dirs::config_dir().ok_or("no config dir")?.join("autostart");
+    match command {
+        Some(cmd) => {
+            std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+            std::fs::write(
+                dir.join("freejazz.desktop"),
+                format!("[Desktop Entry]\nType=Application\nName=Freejazz\nExec={cmd}\n"),
+            )
+                .map_err(|e| e.to_string())?;
         }
-    };
-    if err == ERROR_SUCCESS {
-        Ok(())
-    } else {
-        Err(format!("Registre Windows : erreur {err}"))
+        None => {
+            let _ = std::fs::remove_file(dir.join("freejazz.desktop"));
+        }
     }
+    Ok(())
 }
 
 /// Turns the launch with Windows on or off in the real `Run` key.

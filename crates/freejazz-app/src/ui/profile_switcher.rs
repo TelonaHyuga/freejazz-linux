@@ -50,14 +50,14 @@ impl ProfileSwitcher {
         else {
             return;
         };
-        for name in ["Jeu", "Bureau"] {
+        for name in ["Gaming", "Office"] {
             let _ = profiles::save_profile(&dir, name, snapshot);
         }
         self.refresh(state.mock);
         self.modal = Some(if what == "save" {
             Modal::Save("Streaming".into())
         } else {
-            Modal::Apply("Jeu".into())
+            Modal::Apply("Gaming".into())
         });
     }
 }
@@ -81,7 +81,7 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &mut AppState, sw: &mut ProfileSwit
     ui.add_enabled_ui(usable, |ui| {
         let combo = egui::ComboBox::from_id_salt("profile")
             .selected_text(
-                RichText::new(format!("Profil : {}", state.profile)).font(theme::regular(13.5)),
+                RichText::new(format!("Profile: {}", state.profile)).font(theme::regular(13.5)),
             )
             .width(190.0)
             .show_ui(ui, |ui| {
@@ -92,20 +92,20 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &mut AppState, sw: &mut ProfileSwit
                 }
                 if sw.names.is_empty() {
                     ui.label(
-                        RichText::new("Aucun profil enregistré")
+                        RichText::new("No saved profiles")
                             .font(theme::regular(12.5))
                             .color(p.text_faint),
                     );
                 }
                 ui.separator();
-                if ui.button("Enregistrer l'état du clavier…").clicked() {
+                if ui.button("Save keyboard state…").clicked() {
                     sw.error = None;
                     sw.modal = Some(Modal::Save(String::new()));
                 }
                 if sw.names.contains(&state.profile)
                     && ui
-                        .button(format!("Supprimer « {} »…", state.profile))
-                        .clicked()
+                    .button(format!("Delete \"{}\"…", state.profile))
+                    .clicked()
                 {
                     sw.error = None;
                     sw.modal = Some(Modal::Delete(state.profile.clone()));
@@ -114,7 +114,7 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &mut AppState, sw: &mut ProfileSwit
                 if hardware > 1 {
                     ui.separator();
                     for n in 1..=hardware {
-                        if ui.button(format!("Profil matériel {n}")).clicked() {
+                        if ui.button(format!("Hardware profile {n}")).clicked() {
                             sw.request = Some(Request::SetProfile(n));
                         }
                     }
@@ -122,7 +122,7 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &mut AppState, sw: &mut ProfileSwit
             });
         combo
             .response
-            .on_hover_text("Profils de l'appli, enregistrés sur ce PC");
+            .on_hover_text("App profiles, stored on this PC");
     });
     dialogs(ui, p, state, sw);
 }
@@ -139,21 +139,21 @@ fn dialogs(ui: &mut Ui, p: &Palette, state: &mut AppState, sw: &mut ProfileSwitc
         ui.set_width(380.0);
         match &modal {
             Modal::Apply(name) => {
-                heading(ui, p, &format!("Appliquer le profil « {name} »"));
+                heading(ui, p, &format!("Apply profile \"{name}\""));
                 ui.add_space(6.0);
                 hint(
                     ui,
                     p,
-                    "Tout le clavier prend la configuration du profil (touches, éclairage, macros, \
-                     réglages). L'état actuel est sauvegardé d'abord : « Restaurer » le remet en place.",
+                    "The whole keyboard takes the profile's configuration (keys, lighting, macros, \
+                     settings). The current state is saved first: \"Restore\" puts it back.",
                 );
                 if state.dirty {
-                    hint(ui, p, "Les modifications non appliquées seront abandonnées.");
+                    hint(ui, p, "Unapplied changes will be discarded.");
                 }
                 ui.add_space(10.0);
                 ui.horizontal(|ui| {
                     let ok = dir.is_some() && state.connected && !state.busy;
-                    if button(ui, p, ButtonKind::Primary, None, "Appliquer", ok).clicked()
+                    if button(ui, p, ButtonKind::Primary, None, "Apply", ok).clicked()
                         && let Some(dir) = &dir
                     {
                         sw.request = Some(Request::ApplyProfile {
@@ -163,34 +163,34 @@ fn dialogs(ui: &mut Ui, p: &Palette, state: &mut AppState, sw: &mut ProfileSwitc
                         state.profile = name.clone();
                         keep = false;
                     }
-                    if button(ui, p, ButtonKind::Secondary, None, "Annuler", true).clicked() {
+                    if button(ui, p, ButtonKind::Secondary, None, "Cancel", true).clicked() {
                         keep = false;
                     }
                 });
             }
             Modal::Save(text) => {
                 let mut text = text.clone();
-                heading(ui, p, "Enregistrer l'état du clavier");
+                heading(ui, p, "Save keyboard state");
                 ui.add_space(6.0);
                 hint(
                     ui,
                     p,
-                    "L'état actuel du clavier devient un profil que vous pourrez réappliquer.",
+                    "The current keyboard state becomes a profile you can reapply later.",
                 );
                 if state.dirty {
-                    hint(ui, p, "Les modifications non appliquées n'y sont pas incluses.");
+                    hint(ui, p, "Unapplied changes are not included.");
                 }
                 ui.add_space(6.0);
                 ui.add(
                     egui::TextEdit::singleline(&mut text)
-                        .hint_text("Nom du profil")
+                        .hint_text("Profile name")
                         .desired_width(f32::INFINITY),
                 );
                 let cleaned = profiles::clean_name(&text);
                 match (&cleaned, text.is_empty()) {
                     (Err(why), false) => error_line(ui, p, why),
                     (Ok(name), _) if sw.names.contains(name) => {
-                        hint(ui, p, "Un profil de ce nom existe : il sera remplacé.");
+                        hint(ui, p, "A profile with this name exists: it will be replaced.");
                     }
                     _ => {}
                 }
@@ -200,21 +200,21 @@ fn dialogs(ui: &mut Ui, p: &Palette, state: &mut AppState, sw: &mut ProfileSwitc
                 ui.add_space(10.0);
                 ui.horizontal(|ui| {
                     let ok = cleaned.is_ok() && dir.is_some() && state.snapshot.is_some();
-                    if button(ui, p, ButtonKind::Primary, None, "Enregistrer", ok).clicked()
+                    if button(ui, p, ButtonKind::Primary, None, "Save", ok).clicked()
                         && let (Ok(name), Some(dir), Some(snapshot)) =
-                            (&cleaned, &dir, state.snapshot.as_ref())
+                        (&cleaned, &dir, state.snapshot.as_ref())
                     {
                         match profiles::save_profile(dir, name, snapshot) {
                             Ok(_) => {
                                 state.profile = name.clone();
-                                state.notice = Some(format!("Profil « {name} » enregistré"));
+                                state.notice = Some(format!("Profile \"{name}\" saved"));
                                 sw.error = None;
                                 keep = false;
                             }
                             Err(e) => sw.error = Some(crate::device::french(&e)),
                         }
                     }
-                    if button(ui, p, ButtonKind::Secondary, None, "Annuler", true).clicked() {
+                    if button(ui, p, ButtonKind::Secondary, None, "Cancel", true).clicked() {
                         keep = false;
                     }
                 });
@@ -223,32 +223,32 @@ fn dialogs(ui: &mut Ui, p: &Palette, state: &mut AppState, sw: &mut ProfileSwitc
                 }
             }
             Modal::Delete(name) => {
-                heading(ui, p, &format!("Supprimer le profil « {name} »"));
+                heading(ui, p, &format!("Delete profile \"{name}\""));
                 ui.add_space(6.0);
                 hint(
                     ui,
                     p,
-                    "Le fichier du profil est supprimé de ce PC. Le clavier n'est pas touché.",
+                    "The profile file is deleted from this PC. The keyboard is not touched.",
                 );
                 if let Some(e) = &sw.error {
                     error_line(ui, p, e);
                 }
                 ui.add_space(10.0);
                 ui.horizontal(|ui| {
-                    if button(ui, p, ButtonKind::Primary, None, "Supprimer", dir.is_some())
+                    if button(ui, p, ButtonKind::Primary, None, "Delete", dir.is_some())
                         .clicked()
                         && let Some(dir) = &dir
                     {
                         match profiles::delete_profile(dir, name) {
                             Ok(()) => {
-                                state.profile = "Par défaut".into();
+                                state.profile = "Default".into();
                                 sw.error = None;
                                 keep = false;
                             }
                             Err(e) => sw.error = Some(crate::device::french(&e)),
                         }
                     }
-                    if button(ui, p, ButtonKind::Secondary, None, "Annuler", true).clicked() {
+                    if button(ui, p, ButtonKind::Secondary, None, "Cancel", true).clicked() {
                         keep = false;
                     }
                 });
@@ -275,8 +275,8 @@ mod tests {
         let mut state = AppState::new(true, false);
         state.snapshot = crate::mock::read_fixture().ok();
         sw.demo("apply", &state);
-        assert!(matches!(&sw.modal, Some(Modal::Apply(n)) if n == "Jeu"));
-        assert!(sw.names.iter().any(|n| n == "Bureau"));
+        assert!(matches!(&sw.modal, Some(Modal::Apply(n)) if n == "Gaming"));
+        assert!(sw.names.iter().any(|n| n == "Office"));
         assert!(sw.take_request().is_none());
     }
 }

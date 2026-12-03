@@ -50,14 +50,14 @@ impl Group {
 
     pub fn title(self) -> &'static str {
         match self {
-            Group::All => "Tout",
-            Group::Letters => "Lettres",
-            Group::Digits => "Chiffres",
+            Group::All => "All",
+            Group::Letters => "Letters",
+            Group::Digits => "Digits",
             Group::FRow => "F1–F12",
-            Group::Arrows => "Flèches",
-            Group::Numpad => "Pavé num.",
-            Group::Modifiers => "Modificateurs",
-            Group::Gaming => "Jeu",
+            Group::Arrows => "Arrows",
+            Group::Numpad => "Numpad",
+            Group::Modifiers => "Modifiers",
+            Group::Gaming => "Gaming",
         }
     }
 
@@ -122,7 +122,7 @@ pub fn numpad(layout: &Layout) -> BTreeSet<u8> {
     by_hid(layout, |h| (0x53..=0x63).contains(&h))
 }
 
-/// Ctrl, Maj, Alt, Win (both sides).
+/// Ctrl, Shift, Alt, Win (both sides).
 pub fn modifiers(layout: &Layout) -> BTreeSet<u8> {
     by_hid(layout, |h| (0xE0..=0xE7).contains(&h))
 }
@@ -186,7 +186,7 @@ mod tests {
             0x04..=0x1D => Some(((b'A' + hid - 0x04) as char).to_string()),
             _ => None,
         })
-        .for_layout(layout);
+            .for_layout(layout);
         assert_eq!(gaming(layout, &us), expected);
     }
 

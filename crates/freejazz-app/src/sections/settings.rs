@@ -1,4 +1,4 @@
-//! « Réglages »: the GameMode fields the site offers for this model (report rate,
+//! "Settings": the GameMode fields the site offers for this model (report rate,
 //! stability mode, adaptive calibration), the backups (list, restore, export, import)
 //! and the partial / full resets.
 
@@ -90,36 +90,36 @@ impl SettingsUi {
         request
     }
 
-    /// True once after an option of « Application » changed.
+    /// True once after an option of "Application" changed.
     pub fn take_app_changed(&mut self) -> bool {
         std::mem::take(&mut self.app_changed)
     }
 }
 
-/// What a reset clears, for its title and its confirmation (French).
+/// What a reset clears, for its title and its confirmation.
 pub fn reset_effect(kind: ResetKind) -> (&'static str, &'static str) {
     match kind {
         ResetKind::Keys => (
-            "Remettre les touches à zéro",
-            "Toutes les affectations de touches (remappages, macros affectées, DKS, Mod-Tap, \
-             Toggle, SOCD, RS) sont perdues.",
+            "Reset keys",
+            "All key assignments (remaps, assigned macros, DKS, Mod-Tap, \
+             Toggle, SOCD, RS) are lost.",
         ),
         ResetKind::Lighting => (
-            "Remettre l'éclairage à zéro",
-            "L'effet lumineux et les couleurs touche par touche sont perdus.",
+            "Reset lighting",
+            "The lighting effect and per-key colours are lost.",
         ),
         ResetKind::Macros => (
-            "Remettre les macros à zéro",
-            "Toutes les macros enregistrées dans le clavier sont perdues.",
+            "Reset macros",
+            "All macros stored in the keyboard are lost.",
         ),
         ResetKind::All => (
-            "Tout remettre à zéro",
-            "Touches, éclairage et macros sont perdus : le clavier revient à l'état d'usine.",
+            "Factory reset",
+            "Keys, lighting and macros are lost: the keyboard returns to factory state.",
         ),
     }
 }
 
-/// The resets offered: only « Tout remettre à zéro » (the site sends it) until the
+/// The resets offered: only "Factory reset" (the site sends it) until the
 /// experimental functions are on.
 fn visible_resets(experimental: bool) -> Vec<ResetKind> {
     if experimental {
@@ -143,23 +143,23 @@ fn backups_dir(state: &AppState) -> Option<PathBuf> {
     }
 }
 
-/// « Application »: options that do not touch the keyboard.
+/// "Application": options that do not touch the keyboard.
 fn app_options(ui: &mut Ui, p: &Palette, st: &mut SettingsUi) {
     heading(ui, p, "Application");
     let mut on = st.app.close_to_tray;
-    if row(ui, p, "Fermer = zone de notification", |ui| {
+    if row(ui, p, "Close = notification area", |ui| {
         switch(ui, p, &mut on, true).changed()
     })
-    .inner
+        .inner
     {
         st.app.close_to_tray = on;
         st.app_changed = true;
     }
     let mut on = st.app.autostart;
-    if row(ui, p, "Lancer avec Windows", |ui| {
+    if row(ui, p, "Launch with Windows", |ui| {
         switch(ui, p, &mut on, st.real_autostart).changed()
     })
-    .inner
+        .inner
     {
         let result = if st.real_autostart {
             crate::autostart::set(on)
@@ -178,21 +178,21 @@ fn app_options(ui: &mut Ui, p: &Palette, st: &mut SettingsUi) {
     hint(
         ui,
         p,
-        "Au démarrage de Windows, Freejazz se lance dans la zone de notification, fenêtre masquée.",
+        "On Windows startup, Freejazz launches in the notification area, window hidden.",
     );
     ui.add_space(10.0);
 }
 
-/// « Mises à jour » and « À propos ».
+/// "Updates" and "About".
 fn updates(ui: &mut Ui, p: &Palette, st: &mut SettingsUi) {
     use crate::updater::{self, UpdateState};
-    heading(ui, p, "Mises à jour");
+    heading(ui, p, "Updates");
     let mut on = st.app.check_updates;
     let enabled = st.updater.enabled();
-    if row(ui, p, "Rechercher les mises à jour au démarrage", |ui| {
+    if row(ui, p, "Check for updates on startup", |ui| {
         switch(ui, p, &mut on, enabled).changed()
     })
-    .inner
+        .inner
     {
         st.app.check_updates = on;
         st.app_changed = true;
@@ -206,18 +206,18 @@ fn updates(ui: &mut Ui, p: &Palette, st: &mut SettingsUi) {
             p,
             ButtonKind::Secondary,
             None,
-            "Rechercher maintenant",
+            "Check now",
             enabled && !busy,
         )
-        .clicked()
+            .clicked()
         {
             st.updater.check(true);
         }
         let status = match &state {
-            _ if !enabled => "Désactivé en mode démonstration.".to_owned(),
-            UpdateState::Checking => "Recherche en cours…".to_owned(),
-            UpdateState::UpToDate => format!("Freejazz {} est à jour.", updater::VERSION),
-            UpdateState::Downloading(r) => format!("Téléchargement de la version {}…", r.version),
+            _ if !enabled => "Disabled in demo mode.".to_owned(),
+            UpdateState::Checking => "Checking…".to_owned(),
+            UpdateState::UpToDate => format!("Freejazz {} is up to date.", updater::VERSION),
+            UpdateState::Downloading(r) => format!("Downloading version {}…", r.version),
             _ => String::new(),
         };
         if !status.is_empty() {
@@ -227,7 +227,7 @@ fn updates(ui: &mut Ui, p: &Palette, st: &mut SettingsUi) {
     if let UpdateState::Available(release) | UpdateState::Downloading(release) = &state {
         ui.add_space(4.0);
         ui.label(
-            RichText::new(format!("Version {} disponible", release.version))
+            RichText::new(format!("Version {} available", release.version))
                 .font(theme::strong(14.0))
                 .color(p.text),
         );
@@ -240,17 +240,17 @@ fn updates(ui: &mut Ui, p: &Palette, st: &mut SettingsUi) {
         hint(
             ui,
             p,
-            "La mise à jour est vérifiée (SHA-256), puis Freejazz se ferme et se relance.",
+            "The update is verified (SHA-256), then Freejazz closes and relaunches.",
         );
         if button(
             ui,
             p,
             ButtonKind::Primary,
             None,
-            "Mettre à jour",
+            "Update",
             matches!(state, UpdateState::Available(_)),
         )
-        .clicked()
+            .clicked()
         {
             st.updater.start_update();
         }
@@ -259,12 +259,12 @@ fn updates(ui: &mut Ui, p: &Palette, st: &mut SettingsUi) {
         error_line(ui, p, &e);
     }
     ui.add_space(10.0);
-    heading(ui, p, "À propos");
+    heading(ui, p, "About");
     ui.horizontal(|ui| {
         hint(
             ui,
             p,
-            &format!("Freejazz {} · licence MIT ·", updater::VERSION),
+            &format!("Freejazz {} · MIT licence ·", updater::VERSION),
         );
         if ui.link("github.com/fraustiz/freejazz").clicked() {
             updater::open_url(updater::REPO_URL);
@@ -285,11 +285,11 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &mut AppState, st: &mut SettingsUi)
     };
     let pid = base.info.pid;
 
-    heading(ui, p, "Clavier");
+    heading(ui, p, "Keyboard");
     let game = &mut edited.game_mode;
     let current = game.report_rate();
     let mut picked = None;
-    row(ui, p, "Fréquence d'envoi", |ui| {
+    row(ui, p, "Report rate", |ui| {
         ui.spacing_mut().item_spacing.x = 6.0;
         for hz in RATES_HZ {
             if crate::ui::shell::chip(ui, p, &format!("{hz} Hz"), current == Some(hz)).clicked() {
@@ -307,7 +307,7 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &mut AppState, st: &mut SettingsUi)
             ui,
             p,
             &format!(
-                "Fréquence actuelle inconnue (code {}).",
+                "Current rate unknown (code {}).",
                 game.report_rate_code()
             ),
         );
@@ -315,33 +315,32 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &mut AppState, st: &mut SettingsUi)
     hint(
         ui,
         p,
-        "Changer la fréquence reconnecte le clavier en USB : comptez quelques secondes.",
+        "Changing the rate reconnects the keyboard over USB: allow a few seconds.",
     );
     let mut on = game.stability_mode() != 0;
-    if row(ui, p, "Mode de stabilité", |ui| {
+    if row(ui, p, "Stability mode", |ui| {
         switch(ui, p, &mut on, true).changed()
     })
-    .inner
+        .inner
     {
         game.set_stability_mode(u8::from(on));
     }
     let mut on = game.auto_calibration() != 0;
-    if row(ui, p, "Calibration adaptative (bêta)", |ui| {
+    if row(ui, p, "Adaptive calibration (beta)", |ui| {
         switch(ui, p, &mut on, true).changed()
     })
-    .inner
+        .inner
     {
         game.set_auto_calibration(u8::from(on));
     }
 
     // backups
     ui.add_space(10.0);
-    heading(ui, p, "Sauvegardes");
+    heading(ui, p, "Backups");
     hint(
         ui,
         p,
-        "Une sauvegarde de l'état du clavier est faite avant chaque restauration et chaque \
-         remise à zéro.",
+        "A backup of the keyboard's state is taken before every restore and every reset.",
     );
     let list: Vec<BackupInfo> = match dir.as_deref() {
         Some(d) => st
@@ -354,13 +353,13 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &mut AppState, st: &mut SettingsUi)
         None => Vec::new(),
     };
     if list.is_empty() {
-        hint(ui, p, "Aucune sauvegarde de ce clavier.");
+        hint(ui, p, "No backup of this keyboard.");
     }
     for b in list.iter().take(SHOWN_BACKUPS) {
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 8.0;
             let tag = if b.pre_restore {
-                " · avant restauration"
+                " · pre-restore"
             } else {
                 ""
             };
@@ -376,19 +375,19 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &mut AppState, st: &mut SettingsUi)
                 },
             );
             if st.confirm_restore.as_ref() == Some(&b.path) {
-                hint(ui, p, "Remplace la configuration du clavier :");
-                if button(ui, p, ButtonKind::Primary, None, "Confirmer", !busy).clicked() {
+                hint(ui, p, "Replaces the keyboard's configuration:");
+                if button(ui, p, ButtonKind::Primary, None, "Confirm", !busy).clicked() {
                     st.request = Some(Request::Restore(Some(b.path.clone())));
                     st.confirm_restore = None;
                 }
-                if button(ui, p, ButtonKind::Secondary, None, "Annuler", true).clicked() {
+                if button(ui, p, ButtonKind::Secondary, None, "Cancel", true).clicked() {
                     st.confirm_restore = None;
                 }
             } else {
-                if button(ui, p, ButtonKind::Secondary, None, "Restaurer", !busy).clicked() {
+                if button(ui, p, ButtonKind::Secondary, None, "Restore", !busy).clicked() {
                     st.confirm_restore = Some(b.path.clone());
                 }
-                if button(ui, p, ButtonKind::Secondary, None, "Exporter", true).clicked()
+                if button(ui, p, ButtonKind::Secondary, None, "Export", true).clicked()
                     && let Some(m) = export(&b.path)
                 {
                     st.message = Some(m);
@@ -400,7 +399,7 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &mut AppState, st: &mut SettingsUi)
         hint(
             ui,
             p,
-            &format!("… et {} plus anciennes.", list.len() - SHOWN_BACKUPS),
+            &format!("… and {} older.", list.len() - SHOWN_BACKUPS),
         );
     }
     if button(
@@ -408,10 +407,10 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &mut AppState, st: &mut SettingsUi)
         p,
         ButtonKind::Secondary,
         None,
-        "Importer une sauvegarde…",
+        "Import backup…",
         dir.is_some(),
     )
-    .clicked()
+        .clicked()
         && let Some(dir) = dir.as_deref()
     {
         st.message = import(dir);
@@ -425,29 +424,31 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &mut AppState, st: &mut SettingsUi)
 
     // experimental
     ui.add_space(10.0);
-    heading(ui, p, "Fonctions expérimentales");
+    heading(ui, p, "Experimental features");
     hint(
         ui,
         p,
-        "Actions que le site officiel n'envoie jamais à ce modèle (remises à zéro partielles,          calibrage, profondeur d'appui) : jamais essayées sur ce clavier. Désactivées à chaque          démarrage.",
+        "Actions the official site never sends to this model (partial resets, \
+         calibration, key depth): never tried on this keyboard. Disabled on every \
+         startup.",
     );
-    row(ui, p, "Activer les fonctions expérimentales", |ui| {
+    row(ui, p, "Enable experimental features", |ui| {
         switch(ui, p, &mut state.experimental, true)
     });
 
     // resets
     ui.add_space(10.0);
-    heading(ui, p, "Remise à zéro");
+    heading(ui, p, "Reset");
     hint(
         ui,
         p,
-        "Efface des réglages dans le clavier. Un message de confirmation précise ce qui sera perdu.",
+        "Erases settings in the keyboard. A confirmation message explains what will be lost.",
     );
     if !experimental {
         hint(
             ui,
             p,
-            "Les remises à zéro partielles demandent les fonctions expérimentales.",
+            "Partial resets require experimental features.",
         );
     }
     ui.horizontal_wrapped(|ui| {
@@ -470,18 +471,18 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &mut AppState, st: &mut SettingsUi)
             hint(
                 ui,
                 p,
-                "L'état actuel du clavier est sauvegardé d'abord : « Restaurer » le remet en place.",
+                "The current keyboard state is saved first: \"Restore\" puts it back.",
             );
             if dirty {
-                hint(ui, p, "Les modifications non appliquées seront abandonnées.");
+                hint(ui, p, "Unapplied changes will be discarded.");
             }
             ui.add_space(10.0);
             let mut go = false;
             let mut cancel = false;
             ui.horizontal(|ui| {
                 // UNVERIFIED-HW: never run during development.
-                go = button(ui, p, ButtonKind::Primary, None, "Remettre à zéro", !busy).clicked();
-                cancel = button(ui, p, ButtonKind::Secondary, None, "Annuler", true).clicked();
+                go = button(ui, p, ButtonKind::Primary, None, "Reset", !busy).clicked();
+                cancel = button(ui, p, ButtonKind::Secondary, None, "Cancel", true).clicked();
             });
             (go, cancel)
         });
@@ -495,32 +496,32 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &mut AppState, st: &mut SettingsUi)
     }
 }
 
-/// « Exporter »: asks where, copies the file; `None` when the dialog is cancelled.
+/// "Export": asks where, copies the file; `None` when the dialog is cancelled.
 fn export(src: &std::path::Path) -> Option<(bool, String)> {
     let name = src
         .file_name()
         .and_then(|n| n.to_str())
-        .unwrap_or("sauvegarde.json");
+        .unwrap_or("backup.json");
     let dest = rfd::FileDialog::new()
         .set_file_name(name)
-        .add_filter("Sauvegarde Freejazz", &["json"])
+        .add_filter("Freejazz backup", &["json"])
         .save_file()?;
     Some(match backups::export_backup(src, &dest) {
-        Ok(()) => (false, format!("Sauvegarde exportée : {}", dest.display())),
+        Ok(()) => (false, format!("Backup exported: {}", dest.display())),
         Err(e) => (true, crate::device::french(&e)),
     })
 }
 
-/// « Importer »: asks which file, checks it and copies it into `dir`.
+/// "Import": asks which file, checks it and copies it into `dir`.
 fn import(dir: &std::path::Path) -> Option<(bool, String)> {
     let src = rfd::FileDialog::new()
-        .add_filter("Sauvegarde Freejazz", &["json"])
+        .add_filter("Freejazz backup", &["json"])
         .pick_file()?;
     Some(match backups::import_backup(&src, dir) {
         Ok(path) => (
             false,
             format!(
-                "Sauvegarde importée : {}",
+                "Backup imported: {}",
                 path.file_name().unwrap_or_default().to_string_lossy()
             ),
         ),
@@ -541,13 +542,13 @@ mod tests {
             ResetKind::All,
         ] {
             let (title, lost) = reset_effect(kind);
-            assert!(title.contains("zéro"));
-            assert!(lost.contains("perdu"), "{lost}");
+            assert!(title.contains("Reset") || title.contains("reset"), "{title}");
+            assert!(lost.contains("lost"), "{lost}");
         }
         assert!(reset_effect(ResetKind::Macros).1.contains("macros"));
         assert!(
-            reset_effect(ResetKind::Lighting).1.contains("éclairage")
-                || reset_effect(ResetKind::Lighting).1.contains("lumineux")
+            reset_effect(ResetKind::Lighting).1.contains("lighting")
+                || reset_effect(ResetKind::Lighting).1.contains("colour")
         );
     }
 

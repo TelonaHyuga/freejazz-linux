@@ -1,6 +1,6 @@
-//! « Test et calibrage »: a key test (keys light up on the keyboard view as they are
+//! "Test & Calibration": a key test (keys light up on the keyboard view as they are
 //! pressed; with the experimental depth stream, also how far they travel) and the
-//! calibration wizard. Neither edits the snapshot, so « Appliquer » is not involved.
+//! calibration wizard. Neither edits the snapshot, so "Apply" is not involved.
 //!
 //! UNVERIFIED-HW: the depth stream (0x66 / 0xFB / 0x67) and the calibration (0x64 /
 //! 0x65) were never sent to a keyboard; both stay off until the user asks.
@@ -21,7 +21,7 @@ use calibration::{Calibration, Phase};
 use key_test::{KeyTest, mm_text};
 
 const NEEDS_EXPERIMENTAL: &str =
-    "Demande les fonctions expérimentales (Réglages) : jamais essayé sur ce clavier.";
+    "Requires experimental features (Settings): never tried on this keyboard.";
 
 /// What the panel remembers between frames.
 #[derive(Default)]
@@ -134,45 +134,45 @@ fn key_test_column(
     calibrating: bool,
 ) {
     let busy = state.busy;
-    heading(ui, p, "Test des touches");
+    heading(ui, p, "Key test");
     hint(
         ui,
         p,
-        "Appuyez sur vos touches : elles s'allument sur le dessin.",
+        "Press your keys: they light up on the keyboard view.",
     );
     hint(
         ui,
         p,
-        "Maj, Ctrl, Alt : côté gauche. Verr. Maj et pavé num. non vus.",
+        "Shift, Ctrl, Alt: left side. Caps Lock and Num Lock not shown.",
     );
     ui.horizontal(|ui| {
         ui.label(
             RichText::new(format!(
-                "{} / {} touches testées",
+                "{} / {} keys tested",
                 st.keys.tested.len(),
                 layout.keys.len()
             ))
-            .font(theme::strong(13.5))
-            .color(p.text),
+                .font(theme::strong(13.5))
+                .color(p.text),
         );
-        if button(ui, p, ButtonKind::Secondary, None, "Effacer", true).clicked() {
+        if button(ui, p, ButtonKind::Secondary, None, "Clear", true).clicked() {
             st.keys.clear();
         }
     });
 
     ui.add_space(6.0);
-    heading(ui, p, "Profondeur d'appui (expérimental)");
+    heading(ui, p, "Key travel depth (experimental)");
     hint(
         ui,
         p,
-        "Demande au clavier de signaler la course de chaque touche (commande de test que le \
-         site officiel n'envoie jamais à ce modèle). Désactivé par défaut ; à essayer avec prudence.",
+        "Asks the keyboard to report the travel of each key (a test command the \
+         official site never sends to this model). Disabled by default; try with caution.",
     );
     if !state.experimental {
         hint(ui, p, NEEDS_EXPERIMENTAL);
     }
     let mut on = st.probe == Some(Probe::KeyTest);
-    if super::row(ui, p, "Essayer la profondeur (expérimental)", |ui| {
+    if super::row(ui, p, "Try key travel (experimental)", |ui| {
         let usable = state.experimental || on;
         switch(
             ui,
@@ -180,9 +180,9 @@ fn key_test_column(
             &mut on,
             usable && state.connected && !busy && !calibrating,
         )
-        .changed()
+            .changed()
     })
-    .inner
+        .inner
     {
         st.requests.push(if on {
             Request::ProbeStart(Probe::KeyTest)
@@ -198,9 +198,9 @@ fn key_test_column(
         {
             Some((k, s)) => {
                 let name = layout.key(k).map_or("?", |d| d.label.as_str());
-                hint(ui, p, &format!("Touche {name} : {}", mm_text(s)));
+                hint(ui, p, &format!("Key {name}: {}", mm_text(s)));
             }
-            None => hint(ui, p, "Enfoncez une touche pour voir sa course."),
+            None => hint(ui, p, "Press a key to see its travel."),
         }
     }
 }
@@ -213,7 +213,7 @@ fn calibration_column(
     layout: &Layout,
 ) {
     let busy = state.busy;
-    heading(ui, p, "Assistant de calibrage (expérimental)");
+    heading(ui, p, "Calibration wizard (experimental)");
     match st.calibration.phase {
         Phase::Idle | Phase::Done => {
             if st.calibration.phase == Phase::Done {
@@ -221,7 +221,7 @@ fn calibration_column(
                     ui,
                     p,
                     &format!(
-                        "Calibrage terminé : {} touches calibrées sur {}.",
+                        "Calibration complete: {} keys calibrated out of {}.",
                         st.calibration.calibrated.len(),
                         layout.keys.len()
                     ),
@@ -230,18 +230,18 @@ fn calibration_column(
             hint(
                 ui,
                 p,
-                "Recalibre la course de toutes les touches. Une sauvegarde du clavier est faite \
-                 d'abord. Commande que le site officiel n'utilise pas pour ce modèle.",
+                "Recalibrates the travel of all keys. A keyboard backup is taken \
+                 first. A command the official site does not use for this model.",
             );
             if button(
                 ui,
                 p,
                 ButtonKind::Secondary,
                 Some(i::SLIDERS_HORIZONTAL),
-                "Démarrer le calibrage",
+                "Start calibration",
                 state.experimental && state.connected && !busy && st.probe.is_none(),
             )
-            .clicked()
+                .clicked()
             {
                 st.requests.push(Request::ProbeStart(Probe::Calibration));
             }
@@ -253,8 +253,8 @@ fn calibration_column(
             hint(
                 ui,
                 p,
-                "Appuyez à fond sur chaque touche, l'une après l'autre. Les touches calibrées \
-                 passent au vert.",
+                "Press each key all the way down, one after another. Calibrated keys \
+                 turn green.",
             );
             let done = st.calibration.calibrated.len();
             ui.add(
@@ -262,14 +262,14 @@ fn calibration_column(
                     .desired_width(320.0)
                     .text(format!("{done} / {}", layout.keys.len())),
             );
-            if button(ui, p, ButtonKind::Primary, Some(i::CHECK), "Terminer", true).clicked() {
+            if button(ui, p, ButtonKind::Primary, Some(i::CHECK), "Finish", true).clicked() {
                 st.calibration.finish();
                 st.requests.push(Request::ProbeStop);
             }
         }
     }
     if st.probe.is_some() && !state.connected {
-        error_line(ui, p, "Clavier déconnecté.");
+        error_line(ui, p, "Keyboard disconnected.");
     }
 }
 
@@ -293,7 +293,7 @@ mod tests {
 
     #[test]
     fn an_aborted_calibration_is_not_done() {
-        // the keyboard stream ends (error, stop by the worker): not « terminé »
+        // the keyboard stream ends (error, stop by the worker): not "complete"
         let mut t = TestUi::default();
         t.on_event(&Event::Probe(Some(Probe::Calibration)));
         t.on_event(&Event::Probe(None));

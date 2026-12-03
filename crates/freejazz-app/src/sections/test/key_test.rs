@@ -102,14 +102,14 @@ pub fn index_of_code(layout: &Layout, code: &str) -> Option<u8> {
 pub struct KeyTest {
     /// May the global key hook be installed? (Never in tests nor in `--mock`.)
     hook_allowed: bool,
-    /// The hook while the test runs: Pause, Impr écran, Arrêt défil, Win, the numeric pad
+    /// The hook while the test runs: Pause, Print Screen, Scroll Lock, Win, the numeric pad
     /// and the right-hand modifiers only reach the app that way.
     hook: Option<Subscription>,
     /// Why the hook could not be installed (the window's own key events are used).
     pub hook_error: Option<String>,
     /// Held right now.
     pub pressed: BTreeSet<u8>,
-    /// Pressed at least once since « Effacer ».
+    /// Pressed at least once since "Clear".
     pub tested: BTreeSet<u8>,
     /// Travel (hundredths of a millimetre) of the keys the keyboard reports as moving.
     pub stroke: BTreeMap<u8, u16>,
@@ -223,9 +223,9 @@ impl KeyTest {
     }
 }
 
-/// « 2,50 mm ».
+/// "2.50 mm".
 pub fn mm_text(stroke: u16) -> String {
-    format!("{:.2} mm", f32::from(stroke) / 100.0).replace('.', ",")
+    format!("{:.2} mm", f32::from(stroke) / 100.0)
 }
 
 #[cfg(test)]
@@ -273,7 +273,7 @@ mod tests {
         let mut r = AxisReport::parse(&b).unwrap();
         t.on_report(&r);
         assert_eq!(t.stroke.get(&9), Some(&250));
-        assert_eq!(mm_text(250), "2,50 mm");
+        assert_eq!(mm_text(250), "2.50 mm");
         r.key_stroke = 0;
         t.on_report(&r);
         assert!(t.stroke.is_empty() && t.tested.contains(&9));

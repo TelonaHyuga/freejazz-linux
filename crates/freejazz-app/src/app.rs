@@ -42,14 +42,14 @@ impl Section {
 
     pub fn title(self) -> &'static str {
         match self {
-            Section::Keys => "Touches",
-            Section::Lighting => "Éclairage",
-            Section::Live => "Effets en direct",
+            Section::Keys => "Keys",
+            Section::Lighting => "Lighting",
+            Section::Live => "Live Effects",
             Section::Macros => "Macros",
             Section::Performance => "Performance",
-            Section::Advanced => "Touches avancées",
-            Section::Settings => "Réglages",
-            Section::Test => "Test et calibrage",
+            Section::Advanced => "Advanced Keys",
+            Section::Settings => "Settings",
+            Section::Test => "Test & Calibration",
         }
     }
 
@@ -97,7 +97,7 @@ pub struct Options {
     pub mock: bool,
     /// No keyboard worker at all.
     pub offline: bool,
-    /// Debug: stop the keyboard worker once connected (« Clavier déconnecté »).
+    /// Debug: stop the keyboard worker once connected ("Keyboard disconnected").
     pub stop_worker: bool,
     pub section: Option<Section>,
     pub screenshot: Option<PathBuf>,
@@ -109,7 +109,7 @@ pub struct Options {
     pub demo_error: bool,
     /// Screenshot aid: add a sample macro and select it.
     pub demo_macros: bool,
-    /// Screenshot aid: a sample layered effect in the editor of « Effets en direct ».
+    /// Screenshot aid: a sample layered effect in the editor of "Live Effects".
     pub demo_live: bool,
     /// Screenshot aid: sample key-test (`test`) or calibration (`calibration`) state.
     pub demo_test: Option<String>,
@@ -123,13 +123,13 @@ pub struct Options {
     pub offscreen: bool,
     /// `--tray`: start with the window hidden (launch with Windows).
     pub start_hidden: bool,
-    /// The « show your window » event of the single-instance guard (real runs only).
+    /// The "show your window" event of the single-instance guard (real runs only).
     pub show_signal: Option<crate::single_instance::ShowSignal>,
     /// The notification-area icon; `None`: no icon.
     pub tray_icon: Option<egui::IconData>,
 }
 
-/// After this long without input the working set is given back to Windows.
+/// After this long without input the working set is given back to the OS.
 const IDLE_TRIM: Duration = Duration::from_secs(90);
 /// The working set is also given back this long after start-up, once the keyboard is
 /// connected (start-up touches far more memory than the app then uses).
@@ -163,7 +163,7 @@ pub struct FreejazzApp {
     tray: TrayFlags,
     /// Frames left before a hidden start hides the window.
     hide_frames: u8,
-    /// A real exit was asked (tray « Quitter », screenshot): closing does not hide.
+    /// A real exit was asked (tray "Quit", screenshot): closing does not hide.
     quitting: bool,
     /// An update downloaded and checked: installed once the app has ended cleanly.
     pending_install: Option<PathBuf>,
@@ -227,7 +227,7 @@ impl FreejazzApp {
             && !opts.offline
             && let Some(icon) = opts.tray_icon
         {
-            tray::spawn(opts.show_signal, icon, tray_tx, ctx.clone(), tray.clone());
+            tray::spawn(opts.show_signal, icon, tray_tx, ctx.clone(), std::sync::Arc::new(tray.clone()));
         }
         let offline = device.kind() == DeviceKind::Offline;
         let mut state = AppState::new(opts.mock, offline);
@@ -343,15 +343,15 @@ impl FreejazzApp {
         }
     }
 
-    /// Gives the working set back to Windows a few seconds after start-up (once the
+    /// Gives the working set back to the OS a few seconds after start-up (once the
     /// keyboard is read: start-up touches far more than the app then uses) and whenever
     /// the window loses the focus or is minimised. The pages come back on demand.
     fn trim_memory(&mut self, ctx: &egui::Context) {
         if !self.startup_trimmed {
             if self.ready_at.is_none()
                 && (self.state.connected
-                    || self.device.kind() == DeviceKind::Offline
-                    || self.started.elapsed() >= STARTUP_MAX)
+                || self.device.kind() == DeviceKind::Offline
+                || self.started.elapsed() >= STARTUP_MAX)
             {
                 self.ready_at = Some(Instant::now());
             }
@@ -388,7 +388,7 @@ impl FreejazzApp {
         });
         if let Some(image) = shot {
             if let Err(e) = save_png(&job.path, &image) {
-                eprintln!("capture : {e}");
+                eprintln!("screenshot: {e}");
             }
             self.quitting = true;
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
@@ -417,7 +417,7 @@ impl FreejazzApp {
 }
 
 /// Why a running live effect is stopped before a write.
-const WRITING: &str = "le clavier est en cours d'écriture";
+const WRITING: &str = "the keyboard is being written to";
 
 /// Hiding the window: see [`FreejazzApp::hide`].
 fn release_on_hide(sections: &mut crate::sections::SectionsUi, device: &DeviceHandle) {
@@ -532,7 +532,7 @@ impl eframe::App for FreejazzApp {
             if self.demo_error {
                 self.demo_error = false;
                 self.state.apply(crate::device::Event::WriteInterrupted(
-                    "Écriture interrompue : le clavier ne répond plus".into(),
+                    "Write interrupted: the keyboard is no longer responding".into(),
                 ));
                 self.state.apply(crate::device::Event::RestoreTarget(Some((
                     std::path::PathBuf::new(),
@@ -558,8 +558,8 @@ impl eframe::App for FreejazzApp {
             && let Some(name) = self.demo_design.take()
             && let Some(edited) = &mut self.state.edited
             && let Some(d) = crate::designs::bundled()
-                .into_iter()
-                .find(|d| d.name == name)
+            .into_iter()
+            .find(|d| d.name == name)
         {
             edited.led_effect.mode = freejazz_protocol::blocks::led::MODE_CUSTOM;
             edited.custom_leds = d.leds;
@@ -614,7 +614,7 @@ impl eframe::App for FreejazzApp {
                     // a live frame would end the keyboard's 0xFB stream at once
                     self.sections
                         .live
-                        .stop_for("le test des touches utilise le clavier");
+                        .stop_for("the key test is using the keyboard");
                 }
                 self.device.send(request);
             }
@@ -664,7 +664,7 @@ mod tests {
         for s in Section::ALL {
             assert_eq!(Section::from_id(s.id()), Some(s));
         }
-        assert_eq!(Section::Test.title(), "Test et calibrage");
+        assert_eq!(Section::Test.title(), "Test & Calibration");
         assert_eq!(Section::from_id("nope"), None);
     }
 }

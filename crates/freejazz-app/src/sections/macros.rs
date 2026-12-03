@@ -1,6 +1,6 @@
 //! « Macros »: the list of macros stored in the keyboard (100 at most, 512 bytes in all),
 //! an editor for the actions of one, and a recorder that captures what is typed in the
-//! window. Assigning a macro to a key is done in « Touches ».
+//! window. Assigning a macro to a key is done in « Keys ».
 
 pub mod editor;
 pub mod list;
@@ -94,15 +94,15 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &mut AppState, st: &mut MacrosUi) {
                 p,
                 ButtonKind::Primary,
                 None,
-                "Nouvelle macro",
+                "New macro",
                 free && st.recording.is_none(),
             )
-            .clicked()
+                .clicked()
             {
                 st.selected = list::add(&mut edited.macros);
             }
             if edited.macros.slots.is_empty() {
-                hint(ui, p, "Aucune macro dans le clavier.");
+                hint(ui, p, "No macro in the keyboard.");
             }
             ScrollArea::vertical()
                 .id_salt("macro-list")
@@ -115,7 +115,8 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &mut AppState, st: &mut MacrosUi) {
                         let mut detail = list::summary(m);
                         if uses > 0 {
                             detail.push_str(&format!(
-                                " · {uses} touche{}",
+                                " · {} key{}",
+                                uses,
                                 if uses > 1 { "s" } else { "" }
                             ));
                         }
@@ -134,7 +135,7 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &mut AppState, st: &mut MacrosUi) {
                 .filter(|id| edited.macros.slots.iter().any(|m| m.id == *id))
             else {
                 st.selected = None;
-                hint(ui, p, "Choisissez une macro, ou créez-en une.");
+                hint(ui, p, "Choose a macro, or create one.");
                 return;
             };
             heading(ui, p, &format!("Macro {id}"));
@@ -147,10 +148,10 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &mut AppState, st: &mut MacrosUi) {
                         p,
                         ButtonKind::Primary,
                         Some(egui_phosphor::regular::STOP),
-                        "Arrêter",
+                        "Stop",
                         true,
                     )
-                    .clicked()
+                        .clicked()
                         && let Some(rec) = st.recording.take()
                     {
                         append(&mut edited.macros, id, rec.finish(ui.input(|i| i.time)));
@@ -158,7 +159,7 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &mut AppState, st: &mut MacrosUi) {
                     hint(
                         ui,
                         p,
-                        &format!("Enregistrement… {n} action{}", if n > 1 { "s" } else { "" }),
+                        &format!("Recording… {} action{}", n, if n > 1 { "s" } else { "" }),
                     );
                 } else {
                     if button(
@@ -166,10 +167,10 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &mut AppState, st: &mut MacrosUi) {
                         p,
                         ButtonKind::Secondary,
                         Some(egui_phosphor::regular::RECORD),
-                        "Enregistrer à la suite",
+                        "Record to the end",
                         true,
                     )
-                    .clicked()
+                        .clicked()
                     {
                         st.recording = Some(if st.hook_allowed {
                             Recorder::with_hook()
@@ -182,7 +183,7 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &mut AppState, st: &mut MacrosUi) {
                         .slots
                         .iter()
                         .any(|m| m.id == id && !m.actions.is_empty());
-                    if button(ui, p, ButtonKind::Secondary, None, "Vider", has).clicked()
+                    if button(ui, p, ButtonKind::Secondary, None, "Clear", has).clicked()
                         && let Some(m) = edited.macros.slots.iter_mut().find(|m| m.id == id)
                     {
                         m.actions.clear();
@@ -193,10 +194,10 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &mut AppState, st: &mut MacrosUi) {
                         p,
                         ButtonKind::Secondary,
                         Some(egui_phosphor::regular::TRASH),
-                        "Supprimer la macro",
+                        "Delete macro",
                         true,
                     )
-                    .clicked()
+                        .clicked()
                     {
                         if uses > 0 {
                             st.confirm_delete = Some(id);
@@ -210,9 +211,10 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &mut AppState, st: &mut MacrosUi) {
                             ui,
                             p,
                             &format!(
-                                "{uses} touche{} l'utilise{}",
+                                "{} key{} {} it",
+                                uses,
                                 if uses > 1 { "s" } else { "" },
-                                if uses > 1 { "nt" } else { "" }
+                                if uses > 1 { "use" } else { "uses" }
                             ),
                         );
                     }
@@ -228,29 +230,29 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &mut AppState, st: &mut MacrosUi) {
                     .filter_map(|i| layout.key(i))
                     .map(|k| labels.default_label(k).replace('\n', " "))
                     .collect();
-                heading(ui, p, &format!("Supprimer la macro {id} ?"));
+                heading(ui, p, &format!("Delete macro {id}?"));
                 hint(
                     ui,
                     p,
                     &if names.len() > 1 {
                         format!(
-                            "Touches concernées : {}. Elles retrouveront leur fonction d'origine.",
+                            "Affected keys: {}. They will revert to their original function.",
                             names.join(", ")
                         )
                     } else {
                         format!(
-                            "Touche concernée : {}. Elle retrouvera sa fonction d'origine.",
+                            "Affected key: {}. It will revert to its original function.",
                             names.join(", ")
                         )
                     },
                 );
                 ui.horizontal(|ui| {
-                    if button(ui, p, ButtonKind::Primary, None, "Supprimer", true).clicked() {
+                    if button(ui, p, ButtonKind::Primary, None, "Delete", true).clicked() {
                         list::delete_releasing(&mut edited.macros, &mut edited.keys, id);
                         st.selected = None;
                         st.confirm_delete = None;
                     }
-                    if button(ui, p, ButtonKind::Secondary, None, "Annuler", true).clicked() {
+                    if button(ui, p, ButtonKind::Secondary, None, "Cancel", true).clicked() {
                         st.confirm_delete = None;
                     }
                 });
@@ -259,13 +261,13 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &mut AppState, st: &mut MacrosUi) {
                 hint(
                     ui,
                     p,
-                    "Tapez sur le clavier : appuis, relâchements et délais sont capturés.",
+                    "Type on the keyboard: presses, releases, and delays are captured.",
                 );
             }
             ui.add_space(4.0);
             if let Some(m) = edited.macros.slots.iter_mut().find(|m| m.id == id) {
                 if m.actions.is_empty() {
-                    hint(ui, p, "Aucune action : enregistrez une séquence.");
+                    hint(ui, p, "No actions: record a sequence.");
                 } else {
                     ScrollArea::vertical()
                         .id_salt("macro-rows")
@@ -283,8 +285,8 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &mut AppState, st: &mut MacrosUi) {
     hint(
         ui,
         p,
-        "4 octets par macro et 4 par action. Pour lancer une macro avec une touche, \
-         affectez-la dans la section Touches (onglet Macros).",
+        "4 bytes per macro and 4 per action. To trigger a macro with a key, \
+         assign it in the Keys section (Macros tab).",
     );
     if let Err(e) = edited.macros.validate_changes(&base.macros, MACRO_CAPACITY) {
         ui.add_space(6.0);
@@ -293,7 +295,7 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &mut AppState, st: &mut MacrosUi) {
 }
 
 impl MacrosUi {
-    /// Screenshot aid (`--demo-macros`): a « bonjour » macro, selected.
+    /// Screenshot aid (`--demo-macros`): a "hello" macro, selected.
     pub fn demo(&mut self, macros: &mut Macros) {
         use freejazz_protocol::blocks::macros::MacroAction;
         let Some(id) = list::add(macros) else { return };

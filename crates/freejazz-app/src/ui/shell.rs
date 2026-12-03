@@ -86,15 +86,15 @@ fn keyboard_area(
         let labels = labels::current();
         ui.horizontal(|ui| {
             ui.label(
-                RichText::new("Clavier")
+                RichText::new("Keyboard")
                     .font(theme::strong(15.0))
                     .color(p.text),
             );
             if state.connected {
                 let hint = match selected.len() {
-                    0 => "Cliquez une touche, glissez pour en prendre plusieurs".to_owned(),
-                    1 => "1 touche sélectionnée".to_owned(),
-                    n => format!("{n} touches sélectionnées"),
+                    0 => "Click a key, drag to select several".to_owned(),
+                    1 => "1 key selected".to_owned(),
+                    n => format!("{n} keys selected"),
                 };
                 ui.label(RichText::new(hint).font(theme::regular(12.5)).color(
                     if selected.is_empty() {
@@ -123,8 +123,8 @@ fn keyboard_area(
             let (rect, _) = ui.allocate_exact_size(vec2(width, max_height), Sense::hover());
             let painter = ui.painter_at(rect);
             let (icon, line) = match state.link {
-                Link::Searching => (i::CIRCLE_NOTCH, "Recherche du clavier…"),
-                _ => (i::PLUGS, "Branchez votre AK980 Max en USB"),
+                Link::Searching => (i::CIRCLE_NOTCH, "Searching for keyboard…"),
+                _ => (i::PLUGS, "Plug in your AK980 Max via USB"),
             };
             painter.text(
                 rect.center() - vec2(0.0, 14.0),
@@ -157,13 +157,13 @@ fn keyboard_area(
                 };
                 let mut look = match keys {
                     Some(map)
-                        if matches!(
+                    if matches!(
                             section,
                             Section::Keys | Section::Advanced | Section::Lighting | Section::Macros
                         ) =>
-                    {
-                        crate::sections::keys::look(key, map.0[index as usize], &labels, p)
-                    }
+                        {
+                            crate::sections::keys::look(key, map.0[index as usize], &labels, p)
+                        }
                     Some(map) => KeyLook::label(labels.key_label(key, map.0[index as usize])),
                     None => KeyLook::label(labels.default_label(key)),
                 };
@@ -192,7 +192,7 @@ fn keyboard_area(
     });
 }
 
-/// Ctrl+A / Échap select on the keyboard view, except where the section reads those keys
+/// Ctrl+A / Esc select on the keyboard view, except where the section reads those keys
 /// itself: the key test (every key is a test) and a macro recording.
 pub fn view_shortcuts(section: Section, recording: bool) -> bool {
     section != Section::Test && !(section == Section::Macros && recording)
@@ -333,21 +333,21 @@ fn section_panel(
         painter.text(
             center + vec2(0.0, 26.0),
             Align2::CENTER_CENTER,
-            "Bientôt disponible",
+            "Coming soon",
             theme::strong(14.0),
             p.text_dim,
         );
         painter.text(
             center + vec2(0.0, 46.0),
             Align2::CENTER_CENTER,
-            "Cette section arrive dans une prochaine version de Freejazz.",
+            "This section will be available in a future version of Freejazz.",
             theme::regular(12.5),
             p.text_faint,
         );
     });
 }
 
-/// Sections that have their own panel (the others show « Bientôt disponible »).
+/// Sections that have their own panel (the others show "Coming soon").
 fn has_panel(section: Section) -> bool {
     matches!(
         section,

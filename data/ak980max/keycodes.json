@@ -577,153 +577,129 @@
   },
   {
     "page": "MOUSE",
-    "name": "鼠标左键",
+    "name": "Left mouse button",
     "value": 1,
-    "param1": 1,
-    "fr": "Bouton gauche de la souris"
+    "param1": 1
   },
   {
     "page": "MOUSE",
-    "name": "鼠标中键",
+    "name": "Middle mouse button",
     "value": 4,
-    "param1": 1,
-    "fr": "Bouton du milieu de la souris"
+    "param1": 1
   },
   {
     "page": "MOUSE",
-    "name": "鼠标右键",
+    "name": "Right mouse button",
     "value": 2,
-    "param1": 1,
-    "fr": "Bouton droit de la souris"
+    "param1": 1
   },
   {
     "page": "MOUSE",
-    "name": "鼠标向上滚动",
+    "name": "Scroll up",
     "value": 1,
-    "param1": 3,
-    "fr": "Défilement de la souris vers le haut"
+    "param1": 3
   },
   {
     "page": "MOUSE",
-    "name": "鼠标向下滚动",
+    "name": "Scroll down",
     "value": 255,
-    "param1": 3,
-    "fr": "Défilement de la souris vers le bas"
+    "param1": 3
   },
   {
     "page": "MOUSE",
-    "name": "鼠标前进键",
+    "name": "Forward button",
     "value": 16,
-    "param1": 1,
-    "fr": "Bouton avant de la souris"
+    "param1": 1
   },
   {
     "page": "MOUSE",
-    "name": "鼠标后退键",
+    "name": "Back button",
     "value": 8,
-    "param1": 1,
-    "fr": "Bouton arrière de la souris"
+    "param1": 1
   },
   {
     "page": "CONSUMER_KEY",
-    "name": "我的电脑",
-    "value": 404,
-    "fr": "Mon ordinateur"
+    "name": "My Computer",
+    "value": 404
   },
   {
     "page": "CONSUMER_KEY",
-    "name": "计算器",
-    "value": 402,
-    "fr": "Calculatrice"
+    "name": "Calculator",
+    "value": 402
   },
   {
     "page": "CONSUMER_KEY",
-    "name": "邮箱",
-    "value": 394,
-    "fr": "E-mail"
+    "name": "Mail",
+    "value": 394
   },
   {
     "page": "CONSUMER_KEY",
-    "name": "多媒体",
-    "value": 387,
-    "fr": "Multimédia"
+    "name": "Multimedia",
+    "value": 387
   },
   {
     "page": "CONSUMER_KEY",
-    "name": "播放/暂停",
-    "value": 205,
-    "fr": "Lecture/Pause"
+    "name": "Play/Pause",
+    "value": 205
   },
   {
     "page": "CONSUMER_KEY",
-    "name": "播放停止",
-    "value": 183,
-    "fr": "Arrêter la lecture"
+    "name": "Stop",
+    "value": 183
   },
   {
     "page": "CONSUMER_KEY",
-    "name": "上一首",
-    "value": 182,
-    "fr": "Piste précédente"
+    "name": "Previous track",
+    "value": 182
   },
   {
     "page": "CONSUMER_KEY",
-    "name": "下一首",
-    "value": 181,
-    "fr": "Piste suivante"
+    "name": "Next track",
+    "value": 181
   },
   {
     "page": "CONSUMER_KEY",
-    "name": "音量 +",
-    "value": 233,
-    "fr": "Volume +"
+    "name": "Volume +",
+    "value": 233
   },
   {
     "page": "CONSUMER_KEY",
-    "name": "音量 -",
-    "value": 234,
-    "fr": "Volume -"
+    "name": "Volume -",
+    "value": 234
   },
   {
     "page": "CONSUMER_KEY",
-    "name": "静音",
-    "value": 226,
-    "fr": "Muet"
+    "name": "Mute",
+    "value": 226
   },
   {
     "page": "CONSUMER_KEY",
-    "name": "主页",
-    "value": 547,
-    "fr": "Accueil"
+    "name": "Home",
+    "value": 547
   },
   {
     "page": "CONSUMER_KEY",
-    "name": "刷新",
-    "value": 551,
-    "fr": "Rafraîchir"
+    "name": "Refresh",
+    "value": 551
   },
   {
     "page": "CONSUMER_KEY",
-    "name": "前进",
-    "value": 549,
-    "fr": "Avancer"
+    "name": "Forward",
+    "value": 549
   },
   {
     "page": "CONSUMER_KEY",
-    "name": "后退",
-    "value": 548,
-    "fr": "Reculer"
+    "name": "Back",
+    "value": 548
   },
   {
     "page": "CONSUMER_KEY",
-    "name": "收藏",
-    "value": 554,
-    "fr": "Favoris"
+    "name": "Favorites",
+    "value": 554
   },
   {
     "page": "CONSUMER_KEY",
-    "name": "搜索",
-    "value": 545,
-    "fr": "Recherche"
+    "name": "Search",
+    "value": 545
   }
 ]

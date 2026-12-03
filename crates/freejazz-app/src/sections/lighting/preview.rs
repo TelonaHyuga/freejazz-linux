@@ -1,34 +1,34 @@
-//! Aperçu des effets lumineux intégrés du clavier, dessiné sur le clavier de l'appli.
+//! Preview of the keyboard's built-in lighting effects, drawn on the app's keyboard view.
 //!
-//! Les motifs sont relevés sur des vidéos du vrai clavier (téléphone, 16 images à 0,25 s,
-//! vitesse 3, luminosité 5) ; le micrologiciel n'est pas documenté, c'est donc une
-//! reconstitution à l'oeil. Le temps de chaque motif est mis à l'échelle de la vitesse
-//! (1 plus lent, 5 plus rapide, à peu près linéaire, 3 = la vidéo). Les effets réactifs
-//! (2, 3, 13, 14, 15) sont pilotés par des appuis simulés, à intervalle régulier, sur des
-//! touches variées de la zone principale. « Une couleur » = la couleur choisie ; sinon
-//! (multicolore) le spectre. Les modes 6 et 8 n'ont pas de choix de couleur.
+//! The patterns were captured from videos of the real keyboard (phone, 16 frames at 0.25 s,
+//! speed 3, brightness 5); the firmware is not documented, so this is an eye-ball
+//! reconstruction. The time of each pattern is scaled by speed (1 slower, 5 faster,
+//! roughly linear, 3 = the video). The reactive effects (2, 3, 13, 14, 15) are driven by
+//! simulated key presses, at regular intervals, on varied keys of the main block.
+//! "Single colour" = the chosen colour; otherwise (multicolour) the spectrum. Modes 6 and 8
+//! have no colour choice.
 //!
-//! | Mode | Comportement observé sur le clavier |
+//! | Mode | Observed behaviour on the keyboard |
 //! |------|--------------------------------------|
-//! | 1 Statique | arc-en-ciel fixe : rouge à gauche, vert, bleu au centre, retour au vert/rouge puis violet vers le pavé numérique ; une couleur : uniforme |
-//! | 2 Point lumineux | l'appui allume la touche seule (couleur au hasard), qui s'éteint en ~1 s ; une couleur : toujours la même |
-//! | 3 Extinction | tout est allumé (couleur fixe au hasard par touche) ; l'appui éteint la touche, qui se rallume en ~1,2 s |
-//! | 4 Étoiles | chaque touche scintille à son rythme (~1,6 s), nouvelle couleur au hasard à chaque scintillement ; une couleur : variations de luminosité |
-//! | 5 Neige | touches éparses (~40 %) qui s'allument d'un coup puis s'éteignent en ~1 s, couleur au hasard ; le reste est sombre |
-//! | 6 Fleurs | toutes les touches allumées, chacune dérive en continu dans le spectre (~0,25 tour/s), couleurs décalées entre voisines |
-//! | 7 Respiration | tout le clavier s'éteint et se rallume en bloc (~5 s) ; multicolore : nouvelle teinte à chaque respiration (rouge, jaune...) |
-//! | 8 Cycle spectral | tout le clavier d'une seule couleur qui parcourt le spectre (jaune, rouge, violet, bleu...), ~6,8 s par tour |
-//! | 9 Fontaine | ondes de teinte circulaires depuis le centre du clavier qui s'étendent ; une couleur : anneaux de luminosité |
-//! | 10 Multicolore | bandes horizontales (une teinte par rangée) qui défilent vers le bas (direction 3) ou le haut, ~4 s par cycle ; une couleur : bandes de luminosité |
-//! | 11 Suivre le courant | bandes verticales de teintes qui défilent horizontalement (dir. 0 : vers la droite), ~3 s par cycle ; une couleur : bandes sombres |
-//! | 12 Virage sinueux | comme 11 mais les bandes sont plutôt horizontales et ondulent (frontière en S) en se décalant vers la droite (dir. 0) |
-//! | 13 Prêt à déclencher | l'appui allume toute la rangée de la touche, arc-en-ciel le long de la rangée, extinction en ~0,9 s |
-//! | 14 Un coup, deux oiseaux | l'appui allume la colonne de la touche et la colonne symétrique (miroir autour du centre), arc-en-ciel vertical, ~0,9 s |
-//! | 15 Ondes de diffusion | l'appui lance une large onde (bande de ~9 touches) qui gagne toute la surface en ~2 s, touches multicolores |
-//! | 16 Flux continu | un trait d'~9 touches court le long d'une rangée (dir. 0 : vers la droite) en ~1,4 s, puis passe à une autre rangée ; arc-en-ciel le long du trait |
-//! | 17 Montagnes | touches allumées sauf des creux en V (zigzag à 2 pics) qui glissent lentement (~4 s par motif) ; couleurs pastel par touche |
-//! | 18 Vent et pluie | traînées diagonales (haut-gauche vers bas-droite) allumées/éteintes qui se déplacent ; couleurs au hasard par touche |
-//! | 19 Aller-retour | bande large qui fait l'aller-retour en x (~3 s), décalée d'une rangée à l'autre ; multicolore : arc-en-ciel de fond atténué hors bande |
+//! | 1 Static | fixed rainbow: red on the left, green, blue in the centre, back to green/red then violet toward the numpad; single colour: uniform |
+//! | 2 Light point | a press lights the key alone (random colour), which fades out in ~1 s; single colour: always the same |
+//! | 3 Extinguish | everything is lit (random fixed colour per key); a press turns the key off, which relights in ~1.2 s |
+//! | 4 Stars | each key twinkles at its own pace (~1.6 s), new random colour at each twinkle; single colour: brightness variations |
+//! | 5 Snow | sparse keys (~40%) that light up suddenly then fade out in ~1 s, random colour; the rest is dark |
+//! | 6 Flowers | all keys lit, each drifting continuously through the spectrum (~0.25 turns/s), colours offset between neighbours |
+//! | 7 Breathing | the whole keyboard fades out and back in as a block (~5 s); multicolour: new hue at each breath (red, yellow...) |
+//! | 8 Spectral cycle | the whole keyboard a single colour sweeping through the spectrum (yellow, red, violet, blue...), ~6.8 s per turn |
+//! | 9 Fountain | circular hue waves from the centre of the keyboard that expand; single colour: brightness rings |
+//! | 10 Multicolour | horizontal bands (one hue per row) scrolling down (direction 3) or up, ~4 s per cycle; single colour: brightness bands |
+//! | 11 Follow the current | vertical hue bands scrolling horizontally (dir. 0: to the right), ~3 s per cycle; single colour: dark bands |
+//! | 12 Winding turn | like 11 but the bands are rather horizontal and undulate (S-shaped boundary) while shifting to the right (dir. 0) |
+//! | 13 Ready to fire | a press lights the entire row of the key, rainbow along the row, fades out in ~0.9 s |
+//! | 14 One shot, two birds | a press lights the column of the key and the symmetrical column (mirror around the centre), vertical rainbow, ~0.9 s |
+//! | 15 Diffusion waves | a press launches a wide wave (band of ~9 keys) that covers the whole surface in ~2 s, multicolour keys |
+//! | 16 Continuous flow | a streak of ~9 keys runs along a row (dir. 0: to the right) in ~1.4 s, then moves to another row; rainbow along the streak |
+//! | 17 Mountains | keys lit except V-shaped valleys (zigzag with 2 peaks) that slide slowly (~4 s per pattern); pastel colours per key |
+//! | 18 Wind and rain | diagonal streaks (top-left to bottom-right) lit/unlit that move; random colours per key |
+//! | 19 Back and forth | wide band that goes back and forth in x (~3 s), offset from one row to the next; multicolour: dimmed rainbow backdrop outside the band |
 
 use std::f32::consts::TAU;
 use std::time::{Duration, Instant};
@@ -509,4 +509,4 @@ mod tests {
         assert!(at(0.1) > 5);
         assert!(at(0.6) <= at(0.1));
     }
-}
+}   

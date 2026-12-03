@@ -31,8 +31,8 @@ pub fn show(
             });
             let sub = match (state.link, state.firmware()) {
                 (Link::Connected, Some(fw)) => format!("Ajazz  ·  firmware {fw}  ·  USB"),
-                (Link::Searching, _) => "Recherche du clavier…".to_owned(),
-                _ => "Branchez le clavier en USB".to_owned(),
+                (Link::Searching, _) => "Searching for keyboard…".to_owned(),
+                _ => "Plug in the keyboard via USB".to_owned(),
             };
             ui.label(
                 RichText::new(sub)
@@ -46,19 +46,19 @@ pub fn show(
 
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             let (dot, text) = match state.link {
-                Link::Connected => (p.success, "Connecté"),
-                Link::Searching => (p.warning, "Connexion…"),
-                Link::Disconnected => (p.text_faint, "Clavier déconnecté"),
+                Link::Connected => (p.success, "Connected"),
+                Link::Searching => (p.warning, "Connecting…"),
+                Link::Disconnected => (p.text_faint, "Keyboard disconnected"),
             };
             pill(ui, p, Some(dot), None, text);
             if let Some(hz) = state.report_rate() {
                 pill(ui, p, None, Some(i::LIGHTNING), &format!("{} Hz", hz))
-                    .on_hover_text("Fréquence d'envoi");
+                    .on_hover_text("Report rate");
             }
             if !state.connected
                 && state.mock
                 && state.link == Link::Disconnected
-                && ui.button("Réessayer").clicked()
+                && ui.button("Retry").clicked()
             {
                 actions.push(UiAction::Reload);
             }
@@ -73,7 +73,7 @@ fn demo_badge(ui: &mut Ui, p: &Palette) {
         .inner_margin(egui::Margin::symmetric(6, 1))
         .show(ui, |ui| {
             ui.label(
-                RichText::new("DÉMO")
+                RichText::new("DEMO")
                     .font(theme::strong(10.5))
                     .color(p.accent),
             );

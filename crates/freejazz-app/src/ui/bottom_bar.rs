@@ -1,4 +1,4 @@
-//! Bottom bar: pending-changes indicator, « Annuler les changements », « Appliquer ».
+//! Bottom bar: pending-changes indicator, "Revert changes", "Apply".
 
 use eframe::egui::{self, Align, Align2, Layout, Sense, Ui, pos2, vec2};
 
@@ -12,37 +12,37 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &AppState, actions: &mut Vec<UiActi
         let (icon, color, text) = if let Some(error) = &state.error {
             (i::WARNING_CIRCLE, p.danger, error.as_str())
         } else if state.busy {
-            (i::CIRCLE_NOTCH, p.accent, "Écriture sur le clavier…")
+            (i::CIRCLE_NOTCH, p.accent, "Writing to keyboard…")
         } else if state.dirty {
-            (i::CIRCLE, p.warning, "Changements non appliqués")
+            (i::CIRCLE, p.warning, "Unapplied changes")
         } else if state.connected {
-            let text = state.notice.as_deref().unwrap_or("Le clavier est à jour");
+            let text = state.notice.as_deref().unwrap_or("Keyboard is up to date");
             (i::CHECK_CIRCLE, p.success, text)
         } else {
-            (i::PLUGS, p.text_faint, "Aucun clavier connecté")
+            (i::PLUGS, p.text_faint, "No keyboard connected")
         };
         status(ui, p, icon, color, text, state.dirty && !state.busy);
         let restore_label = match &state.restore_target {
-            Some((_, when)) => format!("Restaurer ({when})"),
-            None => "Restaurer la dernière sauvegarde".to_owned(),
+            Some((_, when)) => format!("Restore ({when})"),
+            None => "Restore latest backup".to_owned(),
         };
         if state.error.is_some()
             && state.offer_restore
             && button(
-                ui,
-                p,
-                ButtonKind::Secondary,
-                Some(i::CLOCK_COUNTER_CLOCKWISE),
-                &restore_label,
-                state.connected && !state.busy,
-            )
+            ui,
+            p,
+            ButtonKind::Secondary,
+            Some(i::CLOCK_COUNTER_CLOCKWISE),
+            &restore_label,
+            state.connected && !state.busy,
+        )
             .on_hover_text(match &state.restore_target {
                 Some((_, when)) => format!(
-                    "Restaurer la sauvegarde du {when} : elle est réécrite sur le clavier, \
-                     l'état actuel est d'abord sauvegardé (« avant-restauration »)"
+                    "Restore the backup from {when}: it is written back to the keyboard, \
+                     the current state is saved first (\"pre-restore\")"
                 ),
-                None => "Réécrit la sauvegarde la plus récente de ce clavier ; l'état actuel \
-                         est d'abord sauvegardé (« avant-restauration »)"
+                None => "Writes back the most recent backup of this keyboard; the current \
+                         state is saved first (\"pre-restore\")"
                     .to_owned(),
             })
             .clicked()
@@ -51,12 +51,12 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &AppState, actions: &mut Vec<UiActi
         }
         if state.error.is_some()
             && ui
-                .add(
-                    egui::Button::new(egui::RichText::new(i::X).font(theme::icon(15.0)))
-                        .frame(false),
-                )
-                .on_hover_text("Fermer")
-                .clicked()
+            .add(
+                egui::Button::new(egui::RichText::new(i::X).font(theme::icon(15.0)))
+                    .frame(false),
+            )
+            .on_hover_text("Dismiss")
+            .clicked()
         {
             actions.push(UiAction::DismissError);
         }
@@ -68,10 +68,10 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &AppState, actions: &mut Vec<UiActi
                 p,
                 ButtonKind::Primary,
                 Some(i::UPLOAD_SIMPLE),
-                "Appliquer",
+                "Apply",
                 can,
             )
-            .clicked()
+                .clicked()
             {
                 actions.push(UiAction::Apply);
             }
@@ -81,10 +81,10 @@ pub fn show(ui: &mut Ui, p: &Palette, state: &AppState, actions: &mut Vec<UiActi
                 p,
                 ButtonKind::Secondary,
                 Some(i::ARROW_COUNTER_CLOCKWISE),
-                "Annuler les changements",
+                "Revert changes",
                 can,
             )
-            .clicked()
+                .clicked()
             {
                 actions.push(UiAction::Revert);
             }
@@ -110,4 +110,4 @@ fn status(ui: &mut Ui, p: &Palette, icon: &str, color: egui::Color32, text: &str
         galley,
         text_color,
     );
-}
+}   

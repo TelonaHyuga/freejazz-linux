@@ -13,14 +13,14 @@ use crate::ui::theme::{self, Palette};
 pub fn action_name(labels: &Labels, a: &MacroAction) -> String {
     if matches!(a.kind, 1 | 2) {
         return match a.key {
-            1 => "Clic gauche",
-            2 => "Clic droit",
-            4 => "Clic milieu",
-            8 => "Souris précédent",
-            16 => "Souris suivant",
-            _ => "Souris",
+            1 => "Left click",
+            2 => "Right click",
+            4 => "Middle click",
+            8 => "Mouse back",
+            16 => "Mouse forward",
+            _ => "Mouse",
         }
-        .to_owned();
+            .to_owned();
     }
     labels
         .hid(a.key)
@@ -83,10 +83,10 @@ pub fn rows(
                     });
             }
             changed |= a.key != before;
-            let text = if a.press { "Appui" } else { "Relâchement" };
+            let text = if a.press { "Press" } else { "Release" };
             if ui
                 .add_sized([124.0, 26.0], egui::Button::new(text))
-                .on_hover_text("Basculer entre appui et relâchement")
+                .on_hover_text("Toggle between press and release")
                 .clicked()
             {
                 a.press = !a.press;
@@ -107,7 +107,7 @@ pub fn rows(
                 .add(egui::Button::new(
                     RichText::new(i::TRASH).font(theme::icon(14.0)),
                 ))
-                .on_hover_text("Supprimer cette action")
+                .on_hover_text("Delete this action")
                 .clicked()
             {
                 remove = Some(n);

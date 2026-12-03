@@ -1,15 +1,19 @@
-//! Where the app keeps its data: `%APPDATA%\Freejazz\` (`settings.json`, `profiles\`,
-//! `designs\`, `backups\`). The backups folder is the CLI's too
+//! Where the app keeps its data: `~/.config/freejazz/` (`settings.json`, `profiles/`,
+//! `designs/`, `backups/`). The backups folder is the CLI's too
 //! ([`freejazz_protocol::backup::default_backup_dir`]).
 
 use std::path::PathBuf;
 
-/// `%APPDATA%\Freejazz`; `None` without `APPDATA`.
+/// `~/.config/freejazz`; `None` without `HOME`.
 pub fn app_data_dir() -> Option<PathBuf> {
-    std::env::var_os("APPDATA").map(|a| PathBuf::from(a).join("Freejazz"))
+    let base = std::env::var_os("XDG_CONFIG_HOME")
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute())
+        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")));
+    base.map(|b| b.join("freejazz"))
 }
 
-/// `%APPDATA%\Freejazz\backups`.
+/// `~/.config/freejazz/backups`.
 pub fn backups_dir() -> Option<PathBuf> {
     freejazz_protocol::backup::default_backup_dir().ok()
 }
@@ -31,11 +35,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn everything_lives_under_appdata_freejazz() {
+    fn everything_lives_under_config_freejazz() {
         let Some(root) = app_data_dir() else {
-            return; // no APPDATA on this machine
+            return; // no HOME on this machine
         };
-        assert!(root.ends_with("Freejazz"));
+        assert!(root.ends_with("freejazz"));
         assert_eq!(backups_dir(), Some(root.join("backups")));
         assert_eq!(settings_file(), Some(root.join("settings.json")));
         assert_eq!(profiles_dir(), Some(root.join("profiles")));

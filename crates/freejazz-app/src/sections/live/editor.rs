@@ -83,10 +83,10 @@ impl Editor {
     pub fn to_effect(&self) -> Result<CustomEffect, String> {
         let name = self.name.trim();
         if name.is_empty() {
-            return Err("Donnez un nom à l'effet".into());
+            return Err("Give the effect a name".into());
         }
         if self.layers.is_empty() {
-            return Err("Ajoutez au moins un calque".into());
+            return Err("Add at least one layer".into());
         }
         Ok(CustomEffect {
             name: name.to_owned(),
@@ -134,14 +134,14 @@ impl Editor {
         hint(
             ui,
             p,
-            "Empilez des calques : chacun peint ses touches, le dernier est au-dessus. \
-             L'aperçu s'affiche sur le clavier ; les effets liés au son, à la frappe ou au \
-             système ne réagissent que sur le vrai clavier.",
+            "Stack layers: each paints its keys, the last one is on top. \
+             The preview shows on the keyboard; effects tied to sound, typing or the \
+             system only react on the real keyboard.",
         );
         ui.horizontal(|ui| {
-            ui.label("Nom");
+            ui.label("Name");
             if ui
-                .add(egui::TextEdit::singleline(&mut self.name).hint_text("Mon effet"))
+                .add(egui::TextEdit::singleline(&mut self.name).hint_text("My effect"))
                 .changed()
             {
                 self.dirty = true;
@@ -159,26 +159,26 @@ impl Editor {
                 ui.set_width(ui.available_width());
                 ui.horizontal(|ui| {
                     let place = if idx == 0 {
-                        " (fond)"
+                        " (bottom)"
                     } else if idx + 1 == count {
-                        " (dessus)"
+                        " (top)"
                     } else {
                         ""
                     };
                     ui.label(
-                        RichText::new(format!("Calque {} · {}{place}", idx + 1, info.title))
+                        RichText::new(format!("Layer {} · {}{place}", idx + 1, info.title))
                             .font(theme::strong(14.0))
                             .color(p.text),
                     );
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if icon_button(ui, p, i::TRASH, "Retirer le calque", true).clicked() {
+                        if icon_button(ui, p, i::TRASH, "Remove layer", true).clicked() {
                             op = Some(Op::Remove(idx));
                         }
-                        if icon_button(ui, p, i::ARROW_DOWN, "Descendre", idx + 1 < count).clicked()
+                        if icon_button(ui, p, i::ARROW_DOWN, "Move down", idx + 1 < count).clicked()
                         {
                             op = Some(Op::Down(idx));
                         }
-                        if icon_button(ui, p, i::ARROW_UP, "Monter", idx > 0).clicked() {
+                        if icon_button(ui, p, i::ARROW_UP, "Move up", idx > 0).clicked() {
                             op = Some(Op::Up(idx));
                         }
                     });
@@ -194,14 +194,14 @@ impl Editor {
                     self.dirty = true;
                 }
                 ui.horizontal_wrapped(|ui| {
-                    ui.label(format!("Touches : {}", layer.keys.len()));
+                    ui.label(format!("Keys: {}", layer.keys.len()));
                     if chip(
                         ui,
                         p,
-                        &format!("Sélection du clavier ({})", on_board.len()),
+                        &format!("Keyboard selection ({})", on_board.len()),
                         !on_board.is_empty() && layer.keys == on_board,
                     )
-                    .clicked()
+                        .clicked()
                         && !on_board.is_empty()
                     {
                         layer.keys = on_board.clone();
@@ -236,7 +236,7 @@ impl Editor {
             None => {}
         }
 
-        heading(ui, p, "Ajouter un calque");
+        heading(ui, p, "Add a layer");
         ui.horizontal_wrapped(|ui| {
             for info in catalog::LAYER_TYPES {
                 if chip(ui, p, info.title, false).clicked() {
@@ -252,10 +252,10 @@ impl Editor {
                 p,
                 ButtonKind::Primary,
                 Some(i::FLOPPY_DISK),
-                "Enregistrer l'effet",
+                "Save effect",
                 true,
             )
-            .clicked()
+                .clicked()
             {
                 self.save = true;
             }
@@ -264,10 +264,10 @@ impl Editor {
                 p,
                 ButtonKind::Secondary,
                 Some(i::FILE),
-                "Nouvel effet",
+                "New effect",
                 true,
             )
-            .clicked()
+                .clicked()
             {
                 *self = Editor::default();
             }

@@ -30,7 +30,7 @@ impl Library {
     /// Shows the library; the design the user picked, if any.
     pub fn show(&mut self, ui: &mut Ui, p: &Palette, current: &CustomLeds) -> Option<CustomLeds> {
         let mut picked = None;
-        heading(ui, p, "Bibliothèque de dessins");
+        heading(ui, p, "Designs library");
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = eframe::egui::vec2(6.0, 6.0);
             for d in designs::bundled() {
@@ -42,13 +42,13 @@ impl Library {
         let saved: Vec<Design> = self.saved().to_vec();
         let mut delete = None;
         if !saved.is_empty() {
-            hint(ui, p, "Vos dessins");
+            hint(ui, p, "Your designs");
             for d in &saved {
                 ui.horizontal(|ui| {
                     if chip(ui, p, &d.name, false).clicked() {
                         picked = Some(d.leds.clone());
                     }
-                    if chip(ui, p, "Supprimer", false).clicked() {
+                    if chip(ui, p, "Delete", false).clicked() {
                         delete = Some(d.name.clone());
                     }
                 });
@@ -58,13 +58,13 @@ impl Library {
             self.error = paths::designs_dir()
                 .map(|dir| designs::delete_design(&dir, &name))
                 .and_then(Result::err)
-                .map(|e| format!("Suppression impossible : {e}"));
+                .map(|e| format!("Delete failed: {e}"));
             self.saved = None;
         }
         ui.horizontal(|ui| {
             ui.add(
                 TextEdit::singleline(&mut self.name)
-                    .hint_text("Nom du dessin")
+                    .hint_text("Design name")
                     .desired_width(180.0)
                     .font(theme::regular(13.0)),
             );
@@ -74,16 +74,16 @@ impl Library {
                 p,
                 ButtonKind::Secondary,
                 None,
-                "Enregistrer le dessin",
+                "Save design",
                 ok,
             )
-            .clicked()
+                .clicked()
             {
                 self.error = match paths::designs_dir() {
                     Some(dir) => designs::save_design(&dir, &self.name, current)
                         .err()
-                        .map(|e| format!("Enregistrement impossible : {e}")),
-                    None => Some("Dossier de données introuvable".to_owned()),
+                        .map(|e| format!("Save failed: {e}")),
+                    None => Some("Data directory not found".to_owned()),
                 };
                 self.saved = None;
             }

@@ -63,7 +63,7 @@
         "minSensitivity": 0.01,
         "maxSensitivity": 3.3,
         "sensitivityValue": 0.1,
-        "fr": "Switch magnétique riz"
+        "fr": "Magnetic switch"
       },
       {
         "name": "jade",
@@ -71,7 +71,7 @@
         "minSensitivity": 0.01,
         "maxSensitivity": 3.3,
         "sensitivityValue": 0.1,
-        "fr": "Axe Jade Pro"
+        "fr": "Jade Pro"
       },
       {
         "name": "king",
@@ -79,7 +79,7 @@
         "minSensitivity": 0.01,
         "maxSensitivity": 3.3,
         "sensitivityValue": 0.1,
-        "fr": "Axe Magicien"
+        "fr": "Magician"
       }
     ],
     "isShowRampageMode": false,

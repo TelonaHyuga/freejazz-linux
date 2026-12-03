@@ -284,11 +284,19 @@ pub fn create_unique(dir: &Path, stem: &str) -> std::io::Result<(fs::File, PathB
 
 /// `%APPDATA%\Freejazz\backups`, where the CLI and the app keep backups.
 pub fn default_backup_dir() -> Result<PathBuf> {
-    std::env::var_os("APPDATA")
-        .map(|a| PathBuf::from(a).join("Freejazz").join("backups"))
-        .ok_or_else(|| {
-            Error::Backup("Variable APPDATA absente : dossier des sauvegardes inconnu".into())
-        })
+    let base = if cfg!(windows) {
+        std::env::var_os("APPDATA")
+            .ok_or_else(|| {
+                Error::Backup("Variable APPDATA absente : dossier des sauvegardes inconnu".into())
+            })?
+    } else {
+        let home = std::env::var_os("HOME")
+            .ok_or_else(|| {
+                Error::Backup("Variable HOME absente : dossier des sauvegardes inconnu".into())
+            })?;
+        PathBuf::from(home).join(".config").into_os_string()
+    };
+    Ok(PathBuf::from(base).join("Freejazz").join("backups"))
 }
 
 /// Reads the snapshot of a backup file, with its bytes as read in [`Snapshot::raw`].

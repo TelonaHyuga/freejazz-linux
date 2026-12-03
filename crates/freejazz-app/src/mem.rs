@@ -2,11 +2,8 @@
 //! demand). Used when the window is hidden and after a long idle.
 
 /// Trims the working set of this process.
-pub fn trim_working_set() {
-    // SAFETY: documented call on the current-process pseudo handle; (-1, -1) means
-    // « empty the working set ».
-    unsafe {
-        use windows_sys::Win32::System::Threading::{GetCurrentProcess, SetProcessWorkingSetSize};
-        SetProcessWorkingSetSize(GetCurrentProcess(), usize::MAX, usize::MAX);
-    }
-}
+#[cfg(windows)]
+pub fn trim_working_set() { /* текущий код */ }
+
+#[cfg(not(windows))]
+pub fn trim_working_set() { /* no-op */ }

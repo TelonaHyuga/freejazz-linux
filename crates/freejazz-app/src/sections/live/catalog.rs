@@ -20,7 +20,7 @@ pub enum Kind {
         suffix: &'static str,
     },
     /// A speed whose sign is the direction (wave, scrolling gradient): shown as a speed
-    /// and « Vers la droite » / « Vers la gauche ».
+    /// and "To the right" / "To the left".
     SignedSpeed {
         max: f32,
         default: f32,
@@ -53,19 +53,19 @@ const fn color(key: &'static str, label: &'static str) -> Param {
 
 pub const SOLID: Info = Info {
     id: "solid",
-    title: "Couleur fixe",
-    blurb: "Une couleur unie.",
-    params: &[color("color", "Couleur")],
+    title: "Solid colour",
+    blurb: "A single colour.",
+    params: &[color("color", "Colour")],
 };
 pub const BREATHING: Info = Info {
     id: "breathing",
-    title: "Respiration",
-    blurb: "La couleur monte et descend doucement.",
+    title: "Breathing",
+    blurb: "The colour rises and falls gently.",
     params: &[
-        color("color", "Couleur"),
+        color("color", "Colour"),
         Param {
             key: "period",
-            label: "Durée d'un souffle",
+            label: "Breath duration",
             kind: Kind::Float {
                 min: 1.0,
                 max: 10.0,
@@ -77,12 +77,12 @@ pub const BREATHING: Info = Info {
 };
 pub const WAVE: Info = Info {
     id: "wave",
-    title: "Vague",
-    blurb: "Un arc-en-ciel qui traverse le clavier.",
+    title: "Wave",
+    blurb: "A rainbow sweeping across the keyboard.",
     params: &[
         Param {
             key: "speed",
-            label: "Vitesse",
+            label: "Speed",
             kind: Kind::SignedSpeed {
                 max: 0.6,
                 default: 0.15,
@@ -90,7 +90,7 @@ pub const WAVE: Info = Info {
         },
         Param {
             key: "spread",
-            label: "Largeur de l'arc-en-ciel",
+            label: "Rainbow width",
             kind: Kind::Float {
                 min: 0.3,
                 max: 3.0,
@@ -102,18 +102,18 @@ pub const WAVE: Info = Info {
 };
 pub const SCROLLING_GRADIENT: Info = Info {
     id: "scrolling_gradient",
-    title: "Dégradé défilant",
-    blurb: "Deux couleurs qui glissent sur le clavier.",
+    title: "Scrolling gradient",
+    blurb: "Two colours sliding across the keyboard.",
     params: &[
-        color("color", "Couleur A"),
+        color("color", "Colour A"),
         Param {
             key: "color2",
-            label: "Couleur B",
+            label: "Colour B",
             kind: Kind::Color("#00c8ff"),
         },
         Param {
             key: "speed",
-            label: "Vitesse",
+            label: "Speed",
             kind: Kind::SignedSpeed {
                 max: 1.0,
                 default: 0.2,
@@ -123,23 +123,23 @@ pub const SCROLLING_GRADIENT: Info = Info {
 };
 pub const STARS: Info = Info {
     id: "stars",
-    title: "Étoiles",
-    blurb: "Des touches qui scintillent chacune à son rythme.",
+    title: "Stars",
+    blurb: "Keys that twinkle, each at its own pace.",
     params: &[Param {
         key: "color",
-        label: "Couleur",
+        label: "Colour",
         kind: Kind::Color("#fff4d6"),
     }],
 };
 pub const REACTIVE: Info = Info {
     id: "reactive",
-    title: "Réaction à la frappe",
-    blurb: "Chaque touche s'allume quand on l'appuie, puis s'éteint.",
+    title: "Reactive to typing",
+    blurb: "Each key lights up when pressed, then fades out.",
     params: &[
-        color("color", "Couleur"),
+        color("color", "Colour"),
         Param {
             key: "fade",
-            label: "Durée de l'extinction",
+            label: "Fade duration",
             kind: Kind::Float {
                 min: 0.1,
                 max: 2.0,
@@ -151,45 +151,45 @@ pub const REACTIVE: Info = Info {
 };
 pub const RIPPLE: Info = Info {
     id: "ripple",
-    title: "Onde",
-    blurb: "Une onde part de chaque touche appuyée et se propage aux voisines.",
+    title: "Ripple",
+    blurb: "A wave spreads from each pressed key to its neighbours.",
     params: &[
-        color("color", "Couleur"),
+        color("color", "Colour"),
         Param {
             key: "speed",
-            label: "Vitesse",
+            label: "Speed",
             kind: Kind::Float {
                 min: 2.0,
                 max: 20.0,
                 default: 8.0,
-                suffix: " touches/s",
+                suffix: " keys/s",
             },
         },
         Param {
             key: "width",
-            label: "Épaisseur",
+            label: "Width",
             kind: Kind::Float {
                 min: 0.3,
                 max: 2.0,
                 default: 0.9,
-                suffix: " touche",
+                suffix: " key",
             },
         },
     ],
 };
 pub const DEPTH: Info = Info {
     id: "depth",
-    title: "Profondeur",
-    blurb: "La lumière suit l'enfoncement de la touche (la frappe, tant que le clavier ne donne pas la profondeur).",
-    params: &[color("color", "Couleur")],
+    title: "Depth",
+    blurb: "The light follows the key's travel (the press, until the keyboard reports depth).",
+    params: &[color("color", "Colour")],
 };
 pub const HEATMAP: Info = Info {
     id: "heatmap",
-    title: "Chaleur",
-    blurb: "Les touches les plus utilisées chauffent, puis refroidissent.",
+    title: "Heatmap",
+    blurb: "The most-used keys heat up, then cool down.",
     params: &[Param {
         key: "cooling",
-        label: "Refroidissement",
+        label: "Cooling",
         kind: Kind::Float {
             min: 0.5,
             max: 10.0,
@@ -200,48 +200,48 @@ pub const HEATMAP: Info = Info {
 };
 pub const FIRE: Info = Info {
     id: "fire",
-    title: "Feu",
-    blurb: "Des flammes montent du bas du clavier.",
+    title: "Fire",
+    blurb: "Flames rise from the bottom of the keyboard.",
     params: &[],
 };
 pub const AURORA: Info = Info {
     id: "aurora",
-    title: "Aurore",
-    blurb: "Des voiles de couleur qui ondulent lentement.",
+    title: "Aurora",
+    blurb: "Veils of colour that undulate slowly.",
     params: &[],
 };
 pub const MATRIX: Info = Info {
     id: "matrix",
-    title: "Matrice",
-    blurb: "Une pluie de caractères verts.",
+    title: "Matrix",
+    blurb: "A rain of green characters.",
     params: &[],
 };
 pub const EQUALIZER: Info = Info {
     id: "equalizer",
-    title: "Égaliseur",
-    blurb: "Le son joué sur le PC dessine des barres sur les colonnes du clavier.",
+    title: "Equalizer",
+    blurb: "Sound played on the PC draws bars on the keyboard columns.",
     params: &[],
 };
 pub const MUSIC: Info = Info {
     id: "music",
-    title: "Musique",
-    blurb: "Le clavier pulse au rythme du son joué sur le PC.",
+    title: "Music",
+    blurb: "The keyboard pulses to the rhythm of sound played on the PC.",
     params: &[],
 };
 pub const GAUGE: Info = Info {
     id: "gauge",
-    title: "Jauge système",
-    blurb: "Le processeur ou la mémoire remplit le clavier.",
+    title: "System gauge",
+    blurb: "CPU or memory fills the keyboard.",
     params: &[
         Param {
             key: "metric",
-            label: "Mesure",
-            kind: Kind::Choice(&[("cpu", "Processeur"), ("ram", "Mémoire")]),
+            label: "Metric",
+            kind: Kind::Choice(&[("cpu", "CPU"), ("ram", "Memory")]),
         },
         Param {
             key: "mode",
-            label: "Affichage",
-            kind: Kind::Choice(&[("bar", "Barre"), ("hue", "Teinte")]),
+            label: "Display",
+            kind: Kind::Choice(&[("bar", "Bar"), ("hue", "Hue")]),
         },
     ],
 };
@@ -444,4 +444,4 @@ mod tests {
         };
         assert_ne!(at(0.15), at(-0.15));
     }
-}
+}   

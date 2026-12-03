@@ -1,3 +1,10 @@
+
+# English version for linux
+
+ Original: https://github.com/fraustiz/freejazz?tab=readme-ov-file
+
+ Build cli: cargo build --release -p freejazz-cli
+ Build gui: cargo build --release -p freejazz
 # Freejazz
 
 Configurateur Windows natif pour le clavier magnétique **Ajazz AK980 Max** (USB `0C45:8043`).
@@ -47,7 +54,8 @@ Le script lance `cargo build --release -p freejazz -p freejazz-cli` puis copie `
 Pour préparer une version publiable (la version est celle de `Cargo.toml`) :
 
 ```powershell
-.elease.ps1
+.
+elease.ps1
 ```
 
 Il compile puis crée `distreejazz-v<version>-windows-x86_64.zip` (les deux exécutables, `README.md`, `LICENSE`) et `…zip.sha256` (hash en minuscules, deux espaces, nom du fichier).

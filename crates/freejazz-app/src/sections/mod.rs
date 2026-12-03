@@ -52,7 +52,7 @@ pub fn hint(ui: &mut Ui, p: &Palette, text: &str) {
     );
 }
 
-/// A validation message, in French, in the danger colour.
+/// A validation message, in the danger colour.
 pub fn error_line(ui: &mut Ui, p: &Palette, text: &str) {
     use egui_phosphor::regular as i;
     ui.horizontal_wrapped(|ui| {
@@ -120,8 +120,7 @@ pub fn switch(ui: &mut Ui, p: &Palette, on: &mut bool, enabled: bool) -> Respons
     }
 }
 
-/// A millimetre slider (French decimal comma, 0.01 mm steps); true when the value
-/// changed.
+/// A millimetre slider (0.01 mm steps); true when the value changed.
 pub fn mm_slider(ui: &mut Ui, value: &mut f32, min: f32, max: f32) -> bool {
     mm_slider_step(ui, value, min, max, 0.01)
 }
@@ -133,9 +132,9 @@ pub fn mm_slider_step(ui: &mut Ui, value: &mut f32, min: f32, max: f32, step: f6
     ui.add(
         egui::Slider::new(value, min..=max)
             .step_by(step)
-            .custom_formatter(move |v, _| format!("{v:.decimals$}").replace('.', ","))
-            .custom_parser(|s| s.trim().replace(',', ".").parse().ok())
+            .custom_formatter(move |v, _| format!("{v:.decimals$}"))
+            .custom_parser(|s| s.trim().parse().ok())
             .suffix(" mm"),
     )
-    .changed()
+        .changed()
 }

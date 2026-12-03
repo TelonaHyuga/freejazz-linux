@@ -2,7 +2,7 @@
 //! checks its SHA-256, and replaces the running executables.
 //!
 //! Everything slow runs on a short-lived background thread; the UI only polls. Nothing is
-//! installed without the click on « Mettre à jour ». Only HTTPS to GitHub's own hosts is
+//! installed without the click on "Update". Only HTTPS to GitHub's own hosts is
 //! used, redirects included. `--mock` / `--offline` / screenshots never reach the network.
 
 use std::io::{Cursor, Read};
@@ -15,7 +15,7 @@ use sha2::{Digest, Sha256};
 
 /// Latest-release endpoint of the project.
 pub const API_URL: &str = "https://api.github.com/repos/fraustiz/freejazz/releases/latest";
-/// The project page, shown in « À propos ».
+/// The project page, shown in "About".
 pub const REPO_URL: &str = "https://github.com/fraustiz/freejazz";
 /// Version of this build.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -109,12 +109,12 @@ struct RawAsset {
 /// Reads the JSON of `releases/latest`.
 pub fn parse_release(json: &str) -> Result<Release, String> {
     let raw: RawRelease =
-        serde_json::from_str(json).map_err(|e| format!("réponse de GitHub illisible : {e}"))?;
+        serde_json::from_str(json).map_err(|e| format!("GitHub response unreadable: {e}"))?;
     if raw.draft || raw.prerelease {
-        return Err("version préliminaire ignorée".into());
+        return Err("pre-release ignored".into());
     }
     let version = Version::parse(&raw.tag_name)
-        .ok_or_else(|| format!("étiquette de version inconnue : {}", raw.tag_name))?;
+        .ok_or_else(|| format!("unknown version tag: {}", raw.tag_name))?;
     let zip = zip_name(version);
     let sha = format!("{zip}.sha256");
     let find = |name: &str| {
@@ -122,12 +122,12 @@ pub fn parse_release(json: &str) -> Result<Release, String> {
             .iter()
             .find(|a| a.name == name)
             .map(|a| a.browser_download_url.clone())
-            .ok_or_else(|| format!("fichier manquant dans la version : {name}"))
+            .ok_or_else(|| format!("missing file in release: {name}"))
     };
     let (zip_url, sha_url) = (find(&zip)?, find(&sha)?);
     for url in [&zip_url, &sha_url] {
         if !url_allowed(url) {
-            return Err(format!("adresse refusée : {url}"));
+            return Err(format!("address refused: {url}"));
         }
     }
     let notes = raw.body.unwrap_or_default().replace('\r', "");
@@ -148,7 +148,7 @@ pub fn parse_release(json: &str) -> Result<Release, String> {
 
 /// The release in `json` if it is newer than `current`.
 pub fn newer_release(json: &str, current: &str) -> Result<Option<Release>, String> {
-    let current = Version::parse(current).ok_or("version actuelle illisible")?;
+    let current = Version::parse(current).ok_or("current version unreadable")?;
     let release = parse_release(json)?;
     Ok((release.version > current).then_some(release))
 }
@@ -174,12 +174,12 @@ pub fn parse_sha256(text: &str, file_name: &str) -> Result<String, String> {
     let mut parts = line.split_whitespace();
     let hash = parts.next().unwrap_or("").to_ascii_lowercase();
     if hash.len() != 64 || !hash.bytes().all(|b| b.is_ascii_hexdigit()) {
-        return Err("fichier .sha256 invalide".into());
+        return Err("invalid .sha256 file".into());
     }
     if let Some(name) = parts.next()
         && name.trim_start_matches('*') != file_name
     {
-        return Err(format!("le .sha256 concerne un autre fichier : {name}"));
+        return Err(format!(".sha256 refers to a different file: {name}"));
     }
     Ok(hash)
 }
@@ -196,26 +196,26 @@ pub fn verify_sha256(data: &[u8], expected: &str) -> Result<(), String> {
     if sha256_hex(data) == expected {
         Ok(())
     } else {
-        Err("somme de contrôle incorrecte : téléchargement refusé".into())
+        Err("checksum mismatch: download rejected".into())
     }
 }
 
 /// Writes the executables of the archive `zip_bytes` into `dest`.
 pub fn extract_exes(zip_bytes: &[u8], dest: &Path) -> Result<(), String> {
     let mut archive = zip::ZipArchive::new(Cursor::new(zip_bytes))
-        .map_err(|e| format!("archive illisible : {e}"))?;
+        .map_err(|e| format!("unreadable archive: {e}"))?;
     for name in EXES {
         let file = archive
             .by_name(name)
-            .map_err(|_| format!("{name} absent de l'archive"))?;
+            .map_err(|_| format!("{name} missing from archive"))?;
         let mut data = Vec::new();
         file.take(MAX_EXE_BYTES)
             .read_to_end(&mut data)
-            .map_err(|e| format!("{name} illisible : {e}"))?;
+            .map_err(|e| format!("{name} unreadable: {e}"))?;
         if !data.starts_with(b"MZ") {
-            return Err(format!("{name} n'est pas un exécutable Windows"));
+            return Err(format!("{name} is not a Windows executable"));
         }
-        std::fs::write(dest.join(name), data).map_err(|e| format!("écriture de {name} : {e}"))?;
+        std::fs::write(dest.join(name), data).map_err(|e| format!("writing {name}: {e}"))?;
     }
     Ok(())
 }
@@ -239,7 +239,7 @@ fn fetch(timeout: Duration, url: &str, limit: u64) -> Result<Vec<u8>, String> {
     let mut url = url.to_owned();
     for _ in 0..=MAX_REDIRECTS {
         if !url_allowed(&url) {
-            return Err(format!("adresse refusée : {url}"));
+            return Err(format!("address refused: {url}"));
         }
         let mut response = agent.get(&url).call().map_err(|e| e.to_string())?;
         let status = response.status().as_u16();
@@ -248,12 +248,12 @@ fn fetch(timeout: Duration, url: &str, limit: u64) -> Result<Vec<u8>, String> {
                 .headers()
                 .get("location")
                 .and_then(|v| v.to_str().ok())
-                .ok_or("redirection sans destination")?
+                .ok_or("redirect without destination")?
                 .to_owned();
             continue;
         }
         if status != 200 {
-            return Err(format!("GitHub a répondu {status}"));
+            return Err(format!("GitHub responded {status}"));
         }
         return response
             .body_mut()
@@ -262,12 +262,12 @@ fn fetch(timeout: Duration, url: &str, limit: u64) -> Result<Vec<u8>, String> {
             .read_to_vec()
             .map_err(|e| e.to_string());
     }
-    Err("trop de redirections".into())
+    Err("too many redirects".into())
 }
 
 fn check_latest() -> Result<Option<Release>, String> {
     let body = fetch(CHECK_TIMEOUT, API_URL, MAX_API_BYTES)?;
-    let json = String::from_utf8(body).map_err(|_| "réponse de GitHub illisible")?;
+    let json = String::from_utf8(body).map_err(|_| "GitHub response unreadable")?;
     newer_release(&json, VERSION)
 }
 
@@ -282,7 +282,7 @@ fn download(release: &Release) -> Result<PathBuf, String> {
     verify_sha256(&zip, &expected)?;
     let dir = std::env::temp_dir().join(format!("freejazz-update-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).map_err(|e| format!("dossier temporaire : {e}"))?;
+    std::fs::create_dir_all(&dir).map_err(|e| format!("temp folder: {e}"))?;
     if let Err(e) = extract_exes(&zip, &dir) {
         let _ = std::fs::remove_dir_all(&dir);
         return Err(e);
@@ -302,16 +302,16 @@ fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
 /// renamed, so the old file steps aside (`.old`, deleted at the next start) first.
 pub fn replace_file(new: &Path, target: &Path) -> Result<(), String> {
     let (copy, old) = (with_suffix(target, ".new"), with_suffix(target, ".old"));
-    std::fs::copy(new, &copy).map_err(|e| format!("copie de la nouvelle version : {e}"))?;
+    std::fs::copy(new, &copy).map_err(|e| format!("copying new version: {e}"))?;
     let _ = std::fs::remove_file(&old);
     if let Err(e) = std::fs::rename(target, &old) {
         let _ = std::fs::remove_file(&copy);
-        return Err(format!("remplacement impossible : {e}"));
+        return Err(format!("replacement failed: {e}"));
     }
     if let Err(e) = std::fs::rename(&copy, target) {
         let _ = std::fs::rename(&old, target);
         let _ = std::fs::remove_file(&copy);
-        return Err(format!("remplacement impossible : {e}"));
+        return Err(format!("replacement failed: {e}"));
     }
     Ok(())
 }
@@ -354,6 +354,7 @@ pub fn install_and_relaunch(staged: &Path) {
 }
 
 /// `--relaunch-after <pid>`: waits (at most 15 s) for that process to end.
+#[cfg(windows)]
 pub fn wait_for_exit(pid: u32) {
     use windows_sys::Win32::Foundation::CloseHandle;
     use windows_sys::Win32::System::Threading::{
@@ -369,13 +370,33 @@ pub fn wait_for_exit(pid: u32) {
     }
 }
 
+#[cfg(not(windows))]
+pub fn wait_for_exit(pid: u32) {
+    use nix::sys::signal::kill;
+    use nix::unistd::Pid;
+
+    let p = Pid::from_raw(pid as i32);
+    for _ in 0..150 {
+        if kill(p, None).is_err() {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+}
+
 /// Opens `url` in the default browser.
+#[cfg(windows)]
 pub fn open_url(url: &str) {
     use std::os::windows::process::CommandExt;
     let _ = std::process::Command::new("rundll32")
         .args(["url.dll,FileProtocolHandler", url])
         .creation_flags(0x0800_0000) // CREATE_NO_WINDOW
         .spawn();
+}
+
+#[cfg(not(windows))]
+pub fn open_url(url: &str) {
+    let _ = std::process::Command::new("xdg-open").arg(url).spawn();
 }
 
 // ---- state driven by the UI -----------------------------------------------------------
@@ -486,7 +507,7 @@ impl Updater {
             Msg::Checked(Err(e)) => {
                 self.state = UpdateState::Idle;
                 if self.manual {
-                    self.error = Some(format!("Recherche impossible : {e}"));
+                    self.error = Some(format!("Check failed: {e}"));
                 }
             }
             Msg::Staged(Ok(dir)) => return Some(dir),
@@ -494,7 +515,7 @@ impl Updater {
                 if let UpdateState::Downloading(release) = std::mem::take(&mut self.state) {
                     self.state = UpdateState::Available(release);
                 }
-                self.error = Some(format!("Mise à jour impossible : {e}"));
+                self.error = Some(format!("Update failed: {e}"));
             }
         }
         None
@@ -518,7 +539,7 @@ mod tests {
             ));
         }
         format!(
-            r#"{{"tag_name":"{tag}","body":"Notes\r\nligne","draft":false,"prerelease":false,"assets":[{}]}}"#,
+            r#"{{"tag_name":"{tag}","body":"Notes\r\nline","draft":false,"prerelease":false,"assets":[{}]}}"#,
             assets.join(",")
         )
     }
@@ -549,7 +570,7 @@ mod tests {
         let json = release_json("v0.2.0", true);
         let r = newer_release(&json, "0.1.0").unwrap().unwrap();
         assert_eq!(r.version, Version(0, 2, 0));
-        assert_eq!(r.notes, "Notes\nligne");
+        assert_eq!(r.notes, "Notes\nline");
         assert!(r.zip_url.ends_with("freejazz-v0.2.0-windows-x86_64.zip"));
         assert!(
             r.sha_url

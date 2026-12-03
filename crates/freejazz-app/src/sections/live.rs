@@ -1,4 +1,4 @@
-//! « Effets en direct »: effects computed by Freejazz and streamed to the keyboard (the
+//! « Live Effects »: effects computed by Freejazz and streamed to the keyboard (the
 //! engine of `live/`), one card each, and the editor of custom effects made of layers.
 
 pub mod catalog;
@@ -108,7 +108,7 @@ impl LiveUi {
         let layout = crate::keyboard::Layout::ak980max();
         let f_row = crate::keyboard::groups::f_row(layout);
         self.editor.load(&CustomEffect {
-            name: "Aurore et braises".into(),
+            name: "Aurora and embers".into(),
             layers: vec![
                 Layer::all_keys("wave", json!({"speed": 0.12})),
                 Layer {
@@ -151,14 +151,14 @@ impl LiveUi {
     pub fn on_event(&mut self, event: &Event) {
         match event {
             Event::Disconnected => self.stop(),
-            Event::Failed(m) if self.engine.is_some() && m.starts_with("Effet en direct") => {
+            Event::Failed(m) if self.engine.is_some() && m.starts_with("Live effect") => {
                 self.stop();
                 self.status = Some((m.clone(), true));
             }
             Event::LiveStarted(false) if self.engine.is_some() => {
                 self.stop();
                 self.status = Some((
-                    "Le clavier n'a pas accepté l'effet en direct (voir le message en haut)".into(),
+                    "The keyboard did not accept the live effect (see the message above)".into(),
                     true,
                 ));
             }
@@ -178,7 +178,7 @@ impl LiveUi {
     pub fn stop_for(&mut self, why: &str) {
         if self.engine.is_some() {
             self.stop();
-            self.status = Some((format!("Effet en direct arrêté : {why}"), false));
+            self.status = Some((format!("Live effect stopped: {why}"), false));
         }
     }
 
@@ -211,7 +211,7 @@ impl LiveUi {
         let params = self.params.get(info.id).cloned().unwrap_or(Value::Null);
         let result = match device.sender() {
             Some(tx) => Engine::start(tx, info.id, &params, self.config(device)),
-            None => Err("Aucun clavier connecté".to_owned()),
+            None => Err("No keyboard connected".to_owned()),
         };
         self.start(Running::Card(info.id), result);
     }
@@ -225,7 +225,7 @@ impl LiveUi {
                 &effect.name,
                 self.config(device),
             )),
-            None => Err("Aucun clavier connecté".to_owned()),
+            None => Err("No keyboard connected".to_owned()),
         };
         self.start(Running::Saved(effect.name.clone()), result);
     }
@@ -237,18 +237,18 @@ impl LiveUi {
 
     pub fn save_current(&mut self) {
         let Some(dir) = self.dir.clone() else {
-            self.status = Some(("Dossier des effets introuvable".into(), true));
+            self.status = Some(("Effects directory not found".into(), true));
             return;
         };
         match self.editor.to_effect() {
             Err(m) => self.status = Some((m, true)),
             Ok(effect) => match custom::save(&dir, &effect) {
                 Ok(_) => {
-                    self.status = Some((format!("Effet « {} » enregistré", effect.name), false));
+                    self.status = Some((format!("Effect « {} » saved", effect.name), false));
                     self.editor.saved(&effect.name);
                     self.reload();
                 }
-                Err(e) => self.status = Some((format!("Enregistrement impossible : {e}"), true)),
+                Err(e) => self.status = Some((format!("Save failed: {e}"), true)),
             },
         }
     }
@@ -259,8 +259,8 @@ impl LiveUi {
         }
         if let Some(dir) = &self.dir {
             match custom::delete(dir, name) {
-                Ok(()) => self.status = Some((format!("Effet « {name} » supprimé"), false)),
-                Err(e) => self.status = Some((format!("Suppression impossible : {e}"), true)),
+                Ok(()) => self.status = Some((format!("Effect « {name} » deleted"), false)),
+                Err(e) => self.status = Some((format!("Delete failed: {e}"), true)),
             }
         }
         self.reload();
@@ -286,19 +286,19 @@ pub fn show(
     hint(
         ui,
         p,
-        "L'effet s'arrête quand tu quittes l'appli ; il continue fenêtre fermée tant que \
-         l'icône est dans la zone de notification.",
+        "The effect stops when you quit the app; it keeps running with the window closed \
+         as long as the icon is in the notification area.",
     );
     ui.horizontal_wrapped(|ui| {
-        ui.label(RichText::new("Images par seconde").color(p.text_dim));
+        ui.label(RichText::new("Frames per second").color(p.text_dim));
         for fps in FPS_CHOICES {
             if chip(ui, p, &fps.to_string(), live.fps == fps).clicked() {
                 live.fps = fps;
             }
         }
         match &live.running {
-            Some(_) => hint(ui, p, &format!("En cours à {} img/s", live.fps)),
-            None => hint(ui, p, "pris en compte au prochain démarrage (30 au plus)"),
+            Some(_) => hint(ui, p, &format!("Running at {} fps", live.fps)),
+            None => hint(ui, p, "applies on next start (max 30)"),
         }
     });
     if let Some((text, is_error)) = live.status.clone() {
@@ -312,21 +312,21 @@ pub fn show(
         hint(
             ui,
             p,
-            "Un clavier connecté est nécessaire pour démarrer un effet.",
+            "A connected keyboard is required to start an effect.",
         );
     }
 
-    heading(ui, p, "Effets");
+    heading(ui, p, "Effects");
     for info in catalog::CARDS {
         effect_card(ui, p, live, info, usable);
     }
 
-    heading(ui, p, "Mes effets");
+    heading(ui, p, "My effects");
     if live.saved.is_empty() {
         hint(
             ui,
             p,
-            "Aucun effet enregistré. Créez-en un avec l'éditeur ci-dessous.",
+            "No saved effects. Create one with the editor below.",
         );
     }
     let saved = live.saved.clone();
@@ -339,7 +339,7 @@ pub fn show(
 
 fn editor_section(ui: &mut Ui, p: &Palette, selected: &BTreeSet<u8>, live: &mut LiveUi) {
     ui.add_space(6.0);
-    heading(ui, p, "Éditeur d'effet à calques");
+    heading(ui, p, "Layered effect editor");
     live.editor.show(ui, p, selected, &mut live.picking);
     if live.editor.take_save_request() {
         live.save_current();
@@ -348,14 +348,14 @@ fn editor_section(ui: &mut Ui, p: &Palette, selected: &BTreeSet<u8>, live: &mut 
 
 fn start_stop(ui: &mut Ui, p: &Palette, running: bool, usable: bool) -> egui::Response {
     if running {
-        button(ui, p, ButtonKind::Secondary, Some(i::STOP), "Arrêter", true)
+        button(ui, p, ButtonKind::Secondary, Some(i::STOP), "Stop", true)
     } else {
         button(
             ui,
             p,
             ButtonKind::Primary,
             Some(i::PLAY),
-            "Démarrer",
+            "Start",
             usable,
         )
     }
@@ -415,7 +415,7 @@ fn saved_card(ui: &mut Ui, p: &Palette, live: &mut LiveUi, effect: &CustomEffect
                 hint(
                     ui,
                     p,
-                    &format!("{n} calque{}", if n > 1 { "s" } else { "" }),
+                    &format!("{n} layer{}", if n > 1 { "s" } else { "" }),
                 );
             });
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -425,29 +425,29 @@ fn saved_card(ui: &mut Ui, p: &Palette, live: &mut LiveUi, effect: &CustomEffect
                     p,
                     ButtonKind::Secondary,
                     Some(i::PENCIL_SIMPLE),
-                    "Modifier",
+                    "Edit",
                     true,
                 )
-                .clicked();
+                    .clicked();
                 delete = button(
                     ui,
                     p,
                     ButtonKind::Secondary,
                     Some(i::TRASH),
-                    "Supprimer",
+                    "Delete",
                     true,
                 )
-                .clicked();
+                    .clicked();
             });
         });
         if live.confirm_delete.as_deref() == Some(&effect.name) {
             ui.horizontal(|ui| {
-                error_line(ui, p, &format!("Supprimer « {} » ?", effect.name));
-                if chip(ui, p, "Oui, supprimer", false).clicked() {
+                error_line(ui, p, &format!("Delete « {} »?", effect.name));
+                if chip(ui, p, "Yes, delete", false).clicked() {
                     live.confirm_delete = None;
                     live.delete(&effect.name);
                 }
-                if chip(ui, p, "Non", false).clicked() {
+                if chip(ui, p, "No", false).clicked() {
                     live.confirm_delete = None;
                 }
             });
@@ -498,15 +498,15 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let mut live = LiveUi::with_dir(dir.path().to_path_buf());
         live.editor.load(&CustomEffect {
-            name: "Essai".into(),
+            name: "Test".into(),
             layers: vec![Layer::all_keys("wave", json!({"speed": -0.2}))],
         });
         live.save_current();
         assert_eq!(live.saved.len(), 1);
         let effect = live.saved[0].clone();
         live.start_saved(&device, &effect);
-        assert_eq!(live.running(), Some(&Running::Saved("Essai".into())));
-        live.delete("Essai");
+        assert_eq!(live.running(), Some(&Running::Saved("Test".into())));
+        live.delete("Test");
         assert!(live.saved.is_empty() && live.running().is_none());
     }
 
@@ -587,7 +587,7 @@ mod tests {
         let device = crate::mock::spawn(std::sync::Arc::new(move || waker_ctx.request_repaint()));
         let mut live = LiveUi::with_dir(tempfile::tempdir().unwrap().keep());
         live.start_card(&device, &catalog::AURORA);
-        live.on_event(&Event::Failed("Effet en direct interrompu : câble".into()));
+        live.on_event(&Event::Failed("Live effect interrupted: cable".into()));
         assert!(live.running().is_none());
         assert!(live.status.as_ref().unwrap().1);
     }

@@ -1,4 +1,4 @@
-//! « Touches »: what each key sends. Pick keys on the keyboard, pick an action here.
+//! "Keys": what each key sends. Pick keys on the keyboard, pick an action here.
 
 pub mod catalog;
 pub mod picker;
@@ -24,7 +24,7 @@ use picker::Tab;
 pub struct KeysUi {
     tab: Tab,
     search: String,
-    /// The selection a « Par défaut » confirmation is open for.
+    /// The selection a "Reset to default" confirmation is open for.
     confirm: Option<BTreeSet<u8>>,
 }
 
@@ -66,7 +66,7 @@ pub fn assign_releasing(
     skipped
 }
 
-/// One line of the « Par défaut » confirmation.
+/// One line of the "Reset to default" confirmation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ResetLine {
     pub key: String,
@@ -137,21 +137,21 @@ pub fn show(
         .collect();
 
     if keys.is_empty() {
-        heading(ui, p, "Touches réassignées");
+        heading(ui, p, "Remapped keys");
         let n = remapped_count(&edited.keys, layout);
         hint(
             ui,
             p,
             &match n {
-                0 => "Aucune touche réassignée.".to_owned(),
-                1 => "1 touche réassignée, colorée sur le clavier.".to_owned(),
-                n => format!("{n} touches réassignées, colorées sur le clavier."),
+                0 => "No keys remapped.".to_owned(),
+                1 => "1 key remapped, highlighted on the keyboard.".to_owned(),
+                n => format!("{n} keys remapped, highlighted on the keyboard."),
             },
         );
         hint(
             ui,
             p,
-            "Sélectionnez une ou plusieurs touches sur le clavier pour changer ce qu'elles envoient.",
+            "Select one or more keys on the keyboard to change what they send.",
         );
         return;
     }
@@ -164,9 +164,9 @@ pub fn show(
             let now = labels
                 .key_label(key, edited.keys.0[usize::from(*one)])
                 .replace('\n', " ");
-            format!("Touche {own} : envoie {now}")
+            format!("Key {own}: sends {now}")
         }
-        many => format!("{} touches sélectionnées", many.len()),
+        many => format!("{} keys selected", many.len()),
     };
     heading(ui, p, &summary);
     if keys
@@ -176,7 +176,7 @@ pub fn show(
         hint(
             ui,
             p,
-            "Action inconnue : Freejazz la conserve telle quelle tant que vous ne la remplacez pas.",
+            "Unknown action: Freejazz keeps it as-is until you replace it.",
         );
     }
     ui.add_space(2.0);
@@ -200,7 +200,7 @@ pub fn show(
                 hint(
                     ui,
                     p,
-                    "Aucune macro enregistrée : créez-en dans la section Macros.",
+                    "No macros recorded: create one in the Macros section.",
                 );
             }
             let filter = if tab == Tab::Keyboard {
@@ -214,17 +214,17 @@ pub fn show(
             hint(
                 ui,
                 p,
-                "La touche n'envoie plus rien (elle reste réactivable à tout moment).",
+                "The key sends nothing (it can be re-enabled at any time).",
             );
             if button(
                 ui,
                 p,
                 ButtonKind::Secondary,
                 None,
-                "Désactiver la touche",
+                "Disable key",
                 true,
             )
-            .clicked()
+                .clicked()
             {
                 chosen = Some(DISABLED);
             }
@@ -232,47 +232,47 @@ pub fn show(
         Tab::Default => {
             let plan = reset_plan(&edited.keys, &keys, layout, &labels);
             if plan.is_empty() {
-                hint(ui, p, "Ces touches ont déjà leur fonction d'origine.");
+                hint(ui, p, "These keys already have their original function.");
             } else {
                 hint(
                     ui,
                     p,
-                    "Chaque touche retrouve la fonction de son emplacement sur le clavier.",
+                    "Each key gets back the function of its position on the keyboard.",
                 );
                 if ui_state.confirm.as_ref() != Some(selected)
                     && button(
-                        ui,
-                        p,
-                        ButtonKind::Secondary,
-                        None,
-                        "Rétablir la fonction d'origine",
-                        true,
-                    )
+                    ui,
+                    p,
+                    ButtonKind::Secondary,
+                    None,
+                    "Reset to original function",
+                    true,
+                )
                     .clicked()
                 {
                     ui_state.confirm = Some(selected.clone());
                 }
                 if ui_state.confirm.as_ref() == Some(selected) {
-                    heading(ui, p, "Confirmer le retour à la fonction d'origine ?");
+                    heading(ui, p, "Confirm reset to original function?");
                     for (_, line) in plan.iter().take(8) {
                         ui.label(
                             RichText::new(format!(
-                                "{} : envoie {}, enverra {}",
+                                "{}: sends {}, will send {}",
                                 line.key, line.now, line.after
                             ))
-                            .font(theme::regular(13.0))
-                            .color(p.text),
+                                .font(theme::regular(13.0))
+                                .color(p.text),
                         );
                     }
                     if plan.len() > 8 {
-                        hint(ui, p, &format!("… et {} autres touches", plan.len() - 8));
+                        hint(ui, p, &format!("… and {} more keys", plan.len() - 8));
                     }
                     ui.horizontal(|ui| {
-                        if button(ui, p, ButtonKind::Primary, None, "Confirmer", true).clicked() {
+                        if button(ui, p, ButtonKind::Primary, None, "Confirm", true).clicked() {
                             chosen = Some(KeyAction::default());
                             ui_state.confirm = None;
                         }
-                        if button(ui, p, ButtonKind::Secondary, None, "Annuler", true).clicked() {
+                        if button(ui, p, ButtonKind::Secondary, None, "Cancel", true).clicked() {
                             ui_state.confirm = None;
                         }
                     });
@@ -289,7 +289,7 @@ pub fn show(
         let skipped = assign_releasing(&mut edited.keys, &mut edited.dks, layout, &keys, action);
         if skipped > 0 {
             state.notice = Some(format!(
-                "{skipped} touche(s) à action inconnue laissée(s) inchangée(s)"
+                "{skipped} key(s) with unknown action left unchanged"
             ));
         }
     }
@@ -391,6 +391,6 @@ mod tests {
         let key = layout.key(99).unwrap();
         let look = look(key, base.keys.0[99], &labels, &p);
         assert_eq!(look.fill, Some(tint(&p)));
-        assert_ne!(look.label, "Action inconnue");
+        assert_ne!(look.label, "Unknown action");
     }
 }

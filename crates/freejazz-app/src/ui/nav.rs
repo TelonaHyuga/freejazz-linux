@@ -18,7 +18,7 @@ const GROUPS: [(&str, &[Section]); 2] = [
             Section::Advanced,
         ],
     ),
-    ("CLAVIER", &[Section::Settings, Section::Test]),
+    ("KEYBOARD", &[Section::Settings, Section::Test]),
 ];
 
 pub fn show(ui: &mut Ui, p: &Palette, state: &AppState, actions: &mut Vec<UiAction>) {
@@ -84,7 +84,7 @@ fn brand(ui: &mut Ui, p: &Palette) {
     painter.text(
         pos2(logo.right() + 12.0, rect.center().y + 11.0),
         Align2::LEFT_CENTER,
-        "Configurateur Ajazz",
+        "Ajazz Configurator",
         theme::regular(12.0),
         p.text_faint,
     );
@@ -137,9 +137,9 @@ fn footer(ui: &mut Ui, p: &Palette, state: &AppState, rect: Rect) {
     let painter = ui.painter();
     painter.hline(rect.x_range(), rect.top(), egui::Stroke::new(1.0, p.border));
     let (icon, text) = if state.mock {
-        (i::FLASK, "Faux clavier (démo)")
+        (i::FLASK, "Mock keyboard (demo)")
     } else {
-        (i::USB, "Clavier USB")
+        (i::USB, "USB keyboard")
     };
     painter.text(
         pos2(rect.left() + 18.0, rect.center().y),

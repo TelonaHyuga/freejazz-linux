@@ -28,13 +28,13 @@ pub struct BackupInfo {
     pub stamp: String,
     /// 1, or the `-n` suffix of a second save within the same second.
     pub n: u32,
-    /// Taken just before a restore (`…-avant-restauration.json`): never picked as « la
-    /// dernière sauvegarde ».
+    /// Taken just before a restore (`…-avant-restauration.json`): never picked as "the
+    /// latest backup".
     pub pre_restore: bool,
 }
 
 impl BackupInfo {
-    /// « 25/10/2026 10:03 ».
+    /// "25/10/2026 10:03".
     pub fn when(&self) -> String {
         let s = &self.stamp;
         format!(
@@ -80,7 +80,7 @@ pub fn list_backups() -> Vec<BackupInfo> {
 }
 
 /// The newest backup of keyboard `pid` in `dir` that loads (a damaged file is skipped),
-/// pre-restore backups left out: « la dernière sauvegarde ».
+/// pre-restore backups left out: "the latest backup".
 pub fn latest_backup(dir: &Path, pid: u16) -> Option<(PathBuf, Snapshot)> {
     latest_backup_info(dir, pid).map(|(b, s)| (b.path, s))
 }
@@ -123,8 +123,8 @@ pub fn unreadable_backups(dir: &Path, pid: u16) -> usize {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AutoBackup {
     pub path: PathBuf,
-    /// Files of this keyboard that were there but did not load: « aucune sauvegarde
-    /// lisible » before this one.
+    /// Files of this keyboard that were there but did not load: "no readable backup"
+    /// before this one.
     pub unreadable: usize,
 }
 
@@ -140,14 +140,13 @@ pub fn ensure_auto_backup(dir: &Path, snapshot: &Snapshot) -> Result<Option<Auto
     save_backup(snapshot, dir).map(|path| Some(AutoBackup { path, unreadable }))
 }
 
-/// French reason why `Restore(None)` finds nothing for `pid` in `dir`.
+/// English reason why `Restore(None)` finds nothing for `pid` in `dir`.
 pub fn no_backup_message(dir: &Path, pid: u16) -> String {
     match unreadable_backups(dir, pid) {
-        0 => format!("Aucune sauvegarde de ce clavier dans {}", dir.display()),
+        0 => format!("No backup of this keyboard in {}", dir.display()),
         n => format!(
-            "Aucune sauvegarde lisible de ce clavier dans {} ({n} fichier{} illisible{})",
+            "No readable backup of this keyboard in {} ({n} unreadable file{})",
             dir.display(),
-            if n > 1 { "s" } else { "" },
             if n > 1 { "s" } else { "" }
         ),
     }
@@ -158,7 +157,7 @@ pub fn export_backup(src: &Path, dest: &Path) -> Result<()> {
     load_backup(src)?;
     let bytes = fs::read(src).map_err(|e| {
         Error::Backup(format!(
-            "Impossible de lire la sauvegarde {} : {e}",
+            "Cannot read backup {} : {e}",
             src.display()
         ))
     })?;
@@ -172,7 +171,7 @@ pub fn export_backup(src: &Path, dest: &Path) -> Result<()> {
     };
     write().map_err(|e| {
         Error::Backup(format!(
-            "Exportation impossible vers {} : {e}",
+            "Export to {} failed : {e}",
             dest.display()
         ))
     })
@@ -185,7 +184,7 @@ pub fn import_backup(src: &Path, dir: &Path) -> Result<PathBuf> {
     let snapshot = load_backup(src)?;
     let bytes = fs::read(src).map_err(|e| {
         Error::Backup(format!(
-            "Impossible de lire la sauvegarde {} : {e}",
+            "Cannot read backup {} : {e}",
             src.display()
         ))
     })?;
@@ -200,7 +199,7 @@ pub fn import_backup(src: &Path, dir: &Path) -> Result<PathBuf> {
         );
     let io = |e: std::io::Error| {
         Error::Backup(format!(
-            "Importation impossible dans {} : {e}",
+            "Import to {} failed : {e}",
             dir.display()
         ))
     };
@@ -273,7 +272,7 @@ mod tests {
         // a name reserved by a save the app never finished: empty, removed
         let empty = dir.path().join("ak980max-8043-20261025-100350.json");
         fs::write(&empty, "").unwrap();
-        assert!(no_backup_message(dir.path(), 0x8043).starts_with("Aucune sauvegarde lisible"));
+        assert!(no_backup_message(dir.path(), 0x8043).starts_with("No readable backup"));
         assert!(!empty.exists());
         let s = read();
         let saved = ensure_auto_backup(dir.path(), &s).unwrap().unwrap();
@@ -283,7 +282,7 @@ mod tests {
         assert_eq!(path, saved.path);
         assert_eq!(latest, s);
         let none = tempfile::tempdir().unwrap();
-        assert!(no_backup_message(none.path(), 0x8043).starts_with("Aucune sauvegarde de ce"));
+        assert!(no_backup_message(none.path(), 0x8043).starts_with("No backup of this"));
     }
 
     #[test]
@@ -308,7 +307,7 @@ mod tests {
         let elsewhere = tempfile::tempdir().unwrap();
         let s = read();
         let src = save_backup(&s, elsewhere.path()).unwrap();
-        let dest = elsewhere.path().join("copie.json");
+        let dest = elsewhere.path().join("copy.json");
         export_backup(&src, &dest).unwrap();
         assert!(export_backup(&src, &dest).is_err(), "existing file kept");
         assert_eq!(load_backup(&dest).unwrap(), s);

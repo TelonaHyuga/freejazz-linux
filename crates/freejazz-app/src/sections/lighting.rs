@@ -1,5 +1,5 @@
-//! « Éclairage »: the built-in effects, and the per-key colours with a live preview on
-//! the keyboard while editing (persisted only by « Appliquer »).
+//! "Lighting": the built-in effects, and the per-key colours with a live preview on
+//! the keyboard while editing (persisted only by "Apply").
 
 pub mod color_picker;
 pub mod effects;
@@ -28,14 +28,12 @@ use effects::is_custom;
 /// At most 25 frames a second (protocol.md 6.12: the keyboard keeps up with 30).
 const FRAME_INTERVAL: Duration = Duration::from_millis(40);
 
-
-
-/// The built-in effect shown on the keyboard before « Appliquer ».
+/// The built-in effect shown on the keyboard before "Apply".
 #[derive(Default)]
 struct EffectSync {
     /// What the keyboard shows now (`None`: not looked at yet).
     keyboard: Option<LedEffect>,
-    /// What it showed before any preview: « Annuler » sends it back.
+    /// What it showed before any preview: "Cancel" sends it back.
     origin: Option<LedEffect>,
     sent_at: Option<Instant>,
 }
@@ -193,7 +191,7 @@ impl LightingUi {
         }
     }
 
-    /// « Annuler » (or anything that re-reads the keyboard): the effect it showed before
+    /// "Cancel" (or anything that re-reads the keyboard): the effect it showed before
     /// the previews goes back.
     pub fn on_revert(&mut self, device: &DeviceHandle) {
         if let (Some(origin), Some(shown)) = (self.sync.origin.take(), self.sync.keyboard.take())
@@ -365,15 +363,15 @@ pub fn show(
         super::error_line(
             ui,
             p,
-            "Un effet en direct est en cours : le clavier ne montre pas ces réglages \
-             (arrêtez-le dans « Effets en direct »).",
+            "A live effect is running: the keyboard does not show these settings \
+             (stop it in \"Live Effects\").",
         );
     }
-    labelled(ui, p, "Effet");
+    labelled(ui, p, "Effect");
     let custom = is_custom(led.mode);
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
-        if chip(ui, p, "Éteint", led.mode == effects::OFF).clicked() {
+        if chip(ui, p, "Off", led.mode == effects::OFF).clicked() {
             led.mode = effects::OFF;
         }
         for e in effects::all() {
@@ -382,7 +380,7 @@ pub fn show(
                 remembered.1 = led.color_mode;
             }
         }
-        if chip(ui, p, "Personnalisé", custom).clicked() && !custom {
+        if chip(ui, p, "Custom", custom).clicked() && !custom {
             led.mode = freejazz_protocol::blocks::led::MODE_CUSTOM;
         }
     });
@@ -391,22 +389,22 @@ pub fn show(
         hint(
             ui,
             p,
-            "Aperçu sur le clavier ci-dessus, reconstitué d'après le vrai clavier (les \
-             effets réactifs montrent des appuis simulés). Le choix est aussi envoyé au clavier tout de suite : \
-             « Annuler » remet l'effet précédent, « Appliquer » le garde.",
+            "Preview on the keyboard above, reconstructed from the real keyboard (reactive \
+             effects show simulated presses). The choice is also sent to the keyboard immediately: \
+             \"Cancel\" restores the previous effect, \"Apply\" keeps it.",
         );
     }
     if led.mode == effects::OFF {
-        hint(ui, p, "L'éclairage est éteint.");
+        hint(ui, p, "Lighting is off.");
         return;
     }
 
     if let Some(effect) = effects::find(led.mode) {
         if effect.has_color {
             if effect.color_modes.len() > 1 {
-                labelled(ui, p, "Couleurs");
+                labelled(ui, p, "Colours");
                 ui.horizontal(|ui| {
-                    for (mode, name) in [(0u8, "Une couleur"), (1, "Multicolore")] {
+                    for (mode, name) in [(0u8, "Single colour"), (1, "Multicolour")] {
                         if chip(ui, p, name, led.color_mode == mode).clicked() {
                             led.color_mode = mode;
                             remembered.1 = mode;
@@ -414,12 +412,12 @@ pub fn show(
                     }
                 });
             }
-            labelled(ui, p, "Couleur");
+            labelled(ui, p, "Colour");
             if led.color_mode == 1 {
                 hint(
                     ui,
                     p,
-                    "L'effet est en multicolore. Choisir une couleur ci-dessous bascule en « Une couleur ».",
+                    "The effect is multicolour. Choosing a colour below switches to \"Single colour\".",
                 );
             }
             if ui_state.effect_picker.show(ui, p, &mut remembered.0) {
@@ -429,7 +427,7 @@ pub fn show(
             }
         }
         if effect.has_speed {
-            labelled(ui, p, "Vitesse");
+            labelled(ui, p, "Speed");
             level(ui, p, &mut led.speed);
         }
         if effect.has_direction {
@@ -443,7 +441,7 @@ pub fn show(
             });
         }
     }
-    labelled(ui, p, "Luminosité");
+    labelled(ui, p, "Brightness");
     level(ui, p, &mut led.brightness);
 
     if !custom {
@@ -456,12 +454,12 @@ pub fn show(
         .copied()
         .filter(|&i| layout.key(i).is_some())
         .collect();
-    labelled(ui, p, "Couleurs des touches");
+    labelled(ui, p, "Key colours");
     hint(
         ui,
         p,
-        "Sélectionnez des touches sur le clavier, choisissez une couleur, puis peignez. \
-         L'aperçu s'affiche en direct sur le clavier ; « Appliquer » l'enregistre.",
+        "Select keys on the keyboard, choose a colour, then paint. \
+         The preview shows on the keyboard in real time; \"Apply\" saves it.",
     );
     ui.horizontal(|ui| {
         for i in 0..2 {
@@ -473,9 +471,9 @@ pub fn show(
             ui,
             p,
             if ui_state.which == 0 {
-                "Couleur A"
+                "Colour A"
             } else {
-                "Couleur B (pour le dégradé)"
+                "Colour B (for the gradient)"
             },
         );
     });
@@ -490,10 +488,10 @@ pub fn show(
             p,
             ButtonKind::Primary,
             None,
-            "Peindre la sélection",
+            "Paint selection",
             !keys.is_empty(),
         )
-        .clicked()
+            .clicked()
         {
             paint::paint(&mut edited.custom_leds, &keys, a);
         }
@@ -502,10 +500,10 @@ pub fn show(
             p,
             ButtonKind::Secondary,
             None,
-            "Remplir tout le clavier",
+            "Fill entire keyboard",
             true,
         )
-        .clicked()
+            .clicked()
         {
             paint::fill_all(&mut edited.custom_leds, layout, a);
         }
@@ -514,10 +512,10 @@ pub fn show(
             p,
             ButtonKind::Secondary,
             None,
-            "Dégradé A vers B sur la sélection",
+            "Gradient A to B on selection",
             keys.len() > 1,
         )
-        .clicked()
+            .clicked()
         {
             paint::gradient(&mut edited.custom_leds, layout, &keys, a, b);
         }
@@ -602,7 +600,7 @@ mod tests {
         // the animation runs for it, and stops for a custom design
         ui.update_preview(&state, &ctx);
         assert!(ui.preview_frame().is_some());
-        // « Annuler » puts the origin back and forgets the preview
+        // "Cancel" puts the origin back and forgets the preview
         ui.on_revert(&device);
         assert!(ui.sync.keyboard.is_none() && ui.sync.origin.is_none());
         state.edited.as_mut().unwrap().led_effect.mode = 128;

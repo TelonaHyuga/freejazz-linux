@@ -7,10 +7,10 @@ use crate::keyboard::KeyDef;
 
 /// Which key wins when both are down.
 pub const MODES: [(u8, &str); 4] = [
-    (3, "Dernière entrée prioritaire"),
-    (1, "Première touche prioritaire"),
-    (2, "Seconde touche prioritaire"),
-    (4, "Annulation (aucune des deux)"),
+    (3, "Last input priority"),
+    (1, "First key priority"),
+    (2, "Second key priority"),
+    (4, "Cancel (neither)"),
 ];
 
 pub fn action(mode: u8, first_hid: u8, second_hid: u8) -> KeyAction {
@@ -148,4 +148,4 @@ mod tests {
         assert_eq!(map.0[usize::from(d.index)].raw, want);
         assert_eq!(mode(map.0[usize::from(q.index)]), Some(4));
     }
-}
+}   

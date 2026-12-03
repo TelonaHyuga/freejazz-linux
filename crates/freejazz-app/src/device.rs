@@ -47,7 +47,7 @@ pub enum Probe {
 pub enum Request {
     /// Read the whole snapshot again (edits are dropped).
     ReadAll,
-    /// « Appliquer »: the edited snapshot. Only the blocks that differ from the
+    /// "Apply": the edited snapshot. Only the blocks that differ from the
     /// baseline are checked ([`Snapshot::validate_changes`]) and written; then the
     /// keyboard is read back.
     Apply(Box<Snapshot>),
@@ -62,11 +62,11 @@ pub enum Request {
     /// Hardware profile (`SET_PROFILE`), only on models with `max_profile > 1`.
     SetProfile(u8),
     // UNVERIFIED-HW: types 1, 2 and 4 were never sent by the site; never run in development.
-    /// « Remise à zéro »: a pre-reset backup first, then `SET_FACTORY_RESET`, then the
+    /// "Factory Reset": a pre-reset backup first, then `SET_FACTORY_RESET`, then the
     /// keyboard is read again.
     FactoryReset(ResetKind),
     /// Writes only the lighting effect, at once, so the keyboard shows a choice before
-    /// « Appliquer ». The baseline is untouched: « Annuler » sends the old effect back.
+    /// "Apply". The baseline is untouched: "Cancel" sends the old effect back.
     PreviewLed(Box<LedEffect>),
     LiveBegin,
     /// One live lighting frame and its amplitude byte.
@@ -93,18 +93,18 @@ pub enum Event {
         snapshot: Box<Snapshot>,
     },
     Disconnected,
-    /// « Appliquer » done and verified: the snapshot re-read from the keyboard.
+    /// "Apply" done and verified: the snapshot re-read from the keyboard.
     Applied(Box<Snapshot>),
     /// What the keyboard holds after a write that did not complete: the new baseline,
     /// edits kept so they can be applied again.
     Refreshed(Box<Snapshot>),
-    /// A French message for the user.
+    /// A message for the user.
     Failed(String),
-    /// A write did not complete (« Écriture interrompue : … »): the UI offers
-    /// « Restaurer la dernière sauvegarde ».
+    /// A write did not complete ("Write interrupted: …"): the UI offers
+    /// "Restore latest backup".
     WriteInterrupted(String),
-    /// The backup « Restaurer la dernière sauvegarde » would write: its path and its date
-    /// (« 25/10/2026 10:03 »); `None` when there is none. Follows `WriteInterrupted`.
+    /// The backup "Restore latest backup" would write: its path and its date
+    /// ("25/10/2026 10:03"); `None` when there is none. Follows `WriteInterrupted`.
     RestoreTarget(Option<(PathBuf, String)>),
     /// Information for the user (automatic backup written…).
     Notice(String),
@@ -145,14 +145,14 @@ impl Port for HidPort {
     }
 }
 
-/// A protocol error, in French for the user.
+/// A protocol error, formatted for the user.
 pub fn french(e: &Error) -> String {
     match e {
-        Error::Timeout => "le clavier ne répond plus".into(),
-        Error::Denied(cmd) => format!("commande 0x{cmd:02X} interdite, non envoyée"),
-        Error::Hid(msg) => format!("erreur USB ({msg})"),
-        Error::NotFound => "clavier introuvable".into(),
-        Error::Invalid(msg) => format!("données invalides ({msg})"),
+        Error::Timeout => "the keyboard is no longer responding".into(),
+        Error::Denied(cmd) => format!("command 0x{cmd:02X} denied, not sent"),
+        Error::Hid(msg) => format!("USB error ({msg})"),
+        Error::NotFound => "keyboard not found".into(),
+        Error::Invalid(msg) => format!("invalid data ({msg})"),
         Error::Validation(msg) | Error::Backup(msg) => msg.clone(),
         Error::UpdatePending => e.to_string(),
     }
@@ -163,7 +163,7 @@ pub fn french(e: &Error) -> String {
 enum WriteError {
     /// Nothing was sent (no keyboard, a value refused, no backup…).
     Refused(String),
-    /// A write did not complete or did not read back: « Écriture interrompue : … ».
+    /// A write did not complete or did not read back: "Write interrupted: …".
     Interrupted(String),
 }
 
@@ -171,7 +171,7 @@ impl WriteError {
     fn message(self) -> String {
         match self {
             WriteError::Refused(m) => m,
-            WriteError::Interrupted(why) => format!("Écriture interrompue : {why}"),
+            WriteError::Interrupted(why) => format!("Write interrupted: {why}"),
         }
     }
 }
@@ -180,8 +180,8 @@ fn refused(e: Error) -> WriteError {
     WriteError::Refused(french(&e))
 }
 
-const NO_KEYBOARD: &str = "Aucun clavier connecté";
-const NO_BACKUP: &str = "Aucune sauvegarde de ce clavier : écriture refusée";
+const NO_KEYBOARD: &str = "No keyboard connected";
+const NO_BACKUP: &str = "No backup of this keyboard: write refused";
 
 /// The keyboard as the worker holds it.
 pub struct Manager<P: Port> {
@@ -335,7 +335,7 @@ impl<P: Port> Manager<P> {
             Ok(x) => x,
             Err(e) => {
                 self.next_probe = Some(Instant::now() + self.probe_backoff);
-                self.fail_once(format!("Lecture du clavier impossible : {}", french(&e)));
+                self.fail_once(format!("Cannot read keyboard: {}", french(&e)));
                 return;
             }
         };
@@ -355,7 +355,7 @@ impl<P: Port> Manager<P> {
         // after `Connected`, so the UI keeps a failure on screen
         if let Err(why) = self.ensure_backup() {
             self.events.push(Event::Failed(format!(
-                "Sauvegarde automatique impossible : {why}"
+                "Automatic backup failed: {why}"
             )));
         }
         self.recover_live();
@@ -400,20 +400,19 @@ impl<P: Port> Manager<P> {
             Ok(()) => {
                 crate::settings::set_live_marker_in(&path, None);
                 self.events.push(Event::Notice(
-                    "Un effet en direct tournait encore à la dernière fermeture : éclairage \
-                     enregistré rétabli"
+                    "A live effect was still running at last shutdown: stored lighting restored"
                         .into(),
                 ));
             }
             Err(e) => self.events.push(Event::Failed(format!(
-                "Éclairage enregistré non rétabli : {}",
+                "Stored lighting not restored: {}",
                 french(&e)
             ))),
         }
     }
 
     /// The automatic backup of the connected keyboard (by PID): taken unless the folder
-    /// already holds one. `Err` says why there is none, in French.
+    /// already holds one. `Err` says why there is none.
     fn ensure_backup(&mut self) -> Result<(), String> {
         let Some(base) = self.baseline.as_ref() else {
             return Err(NO_KEYBOARD.into());
@@ -423,18 +422,17 @@ impl<P: Port> Manager<P> {
             return Ok(());
         }
         let Some(dir) = self.backup_dir.as_ref() else {
-            return Err("dossier des sauvegardes inconnu".into());
+            return Err("backup folder unknown".into());
         };
         let saved = backups::ensure_auto_backup(dir, base).map_err(|e| french(&e))?;
         self.backed_up.push(pid);
         if let Some(saved) = saved {
             let name = saved.path.file_name().unwrap_or_default().to_string_lossy();
             self.events.push(Event::Notice(match saved.unreadable {
-                0 => format!("Sauvegarde automatique : {name}"),
+                0 => format!("Automatic backup: {name}"),
                 n => format!(
-                    "Aucune sauvegarde lisible de ce clavier ({n} fichier{} illisible{}) : \
-                     sauvegarde automatique {name}",
-                    if n > 1 { "s" } else { "" },
+                    "No readable backup of this keyboard ({n} unreadable file{}): \
+                     automatic backup {name}",
                     if n > 1 { "s" } else { "" }
                 ),
             }));
@@ -471,7 +469,7 @@ impl<P: Port> Manager<P> {
                 Ok((s, name, before)) => {
                     self.publish_connected(s);
                     self.events.push(Event::Notice(format!(
-                        "Sauvegarde restaurée : {name} (état précédent gardé dans {before})"
+                        "Backup restored: {name} (previous state kept in {before})"
                     )));
                 }
                 Err(e) => self.report_write_error(e),
@@ -480,7 +478,7 @@ impl<P: Port> Manager<P> {
                 Ok((s, _, before)) => {
                     self.publish_connected(s);
                     self.events.push(Event::Notice(format!(
-                        "Profil « {name} » appliqué (état précédent gardé dans {before})"
+                        "Profile \"{name}\" applied (previous state kept in {before})"
                     )));
                 }
                 Err(e) => self.report_write_error(e),
@@ -540,7 +538,7 @@ impl<P: Port> Manager<P> {
                 self.publish_connected(s);
             }
             Err(e) => {
-                let message = format!("Lecture du clavier impossible : {}", french(&e));
+                let message = format!("Cannot read keyboard: {}", french(&e));
                 if !self.still_answers() {
                     self.disconnect();
                 }
@@ -555,7 +553,7 @@ impl<P: Port> Manager<P> {
             .is_some_and(|kb| kb.read_device_info().is_ok())
     }
 
-    /// « Appliquer ». `Err` is a French message; « Écriture interrompue : … » when a
+    /// "Apply". `Err` is a message for the user; "Write interrupted: …" when a
     /// write did not complete (the keyboard may hold part of it).
     pub fn apply(&mut self, edited: &Snapshot) -> Result<Snapshot, String> {
         self.apply_changes(edited).map_err(WriteError::message)
@@ -571,7 +569,7 @@ impl<P: Port> Manager<P> {
         if edited.fn_keys != base.fn_keys {
             // UNVERIFIED-HW: the site never writes the Fn layer of this model.
             return Err(WriteError::Refused(
-                "La couche Fn n'est pas écrite sur ce modèle".into(),
+                "The Fn layer is not written on this model".into(),
             ));
         }
         let keys = edited.keys != base.keys;
@@ -657,8 +655,7 @@ impl<P: Port> Manager<P> {
                 Err(e) => {
                     self.disconnect();
                     return Err(WriteError::Interrupted(format!(
-                        "le clavier n'est pas revenu après le changement de fréquence d'envoi \
-                         ({})",
+                        "the keyboard did not come back after the report rate change ({})",
                         french(&e)
                     )));
                 }
@@ -667,7 +664,7 @@ impl<P: Port> Manager<P> {
             && !self.still_answers()
         {
             self.disconnect();
-            return Err(WriteError::Interrupted(french(e)));
+            return Err(WriteError::Interrupted(french(&e)));
         }
         let Some(kb) = self.kb.as_mut() else {
             return Err(WriteError::Refused(NO_KEYBOARD.into()));
@@ -677,7 +674,7 @@ impl<P: Port> Manager<P> {
             Err(e) => {
                 self.disconnect();
                 return Err(WriteError::Interrupted(format!(
-                    "relecture impossible ({})",
+                    "read-back failed ({})",
                     french(&e)
                 )));
             }
@@ -689,11 +686,11 @@ impl<P: Port> Manager<P> {
         }
         let fresh = self.set_baseline(fresh);
         let failure = match (&written, fresh.raw.as_ref()) {
-            (Err(e), _) if !rate_changes => Some(french(e)),
+            (Err(e), _) if !rate_changes => Some(french(&e)),
             (_, Some(raw)) => expected.check_raw(raw).err().map(|block| {
-                format!("le bloc « {block} » relu ne correspond pas à ce qui a été écrit")
+                format!("block \"{block}\" read back does not match what was written")
             }),
-            (_, None) => Some("relecture sans octets".into()),
+            (_, None) => Some("read-back with no bytes".into()),
         };
         match failure {
             None => Ok(fresh),
@@ -712,11 +709,11 @@ impl<P: Port> Manager<P> {
             .map_err(WriteError::message)
     }
 
-    /// What the keyboard holds is first saved as a pre-restore backup (`…-avant-
-    /// restauration.json`, never picked as « la dernière sauvegarde »), so the restore
-    /// can be undone; no restore without it. Then the whole backup is written
-    /// (`write_snapshot`, the CLI's restore) and read back. Returns the snapshot read
-    /// back, the restored file name and the pre-restore file name.
+    /// What the keyboard holds is first saved as a pre-restore backup (`…-pre-restore.json`,
+    /// never picked as "the latest backup"), so the restore can be undone; no restore
+    /// without it. Then the whole backup is written (`write_snapshot`, the CLI's restore)
+    /// and read back. Returns the snapshot read back, the restored file name and the
+    /// pre-restore file name.
     fn restore_backup(
         &mut self,
         path: Option<PathBuf>,
@@ -735,32 +732,32 @@ impl<P: Port> Manager<P> {
                 let dir = self
                     .backup_dir
                     .as_ref()
-                    .ok_or_else(|| WriteError::Refused("Dossier des sauvegardes inconnu".into()))?;
+                    .ok_or_else(|| WriteError::Refused("Backup folder unknown".into()))?;
                 backups::latest_backup(dir, pid)
                     .ok_or_else(|| WriteError::Refused(backups::no_backup_message(dir, pid)))?
             }
         };
         if backup.info.pid != pid {
             return Err(WriteError::Refused(format!(
-                "Sauvegarde d'un autre clavier (PID {:04X}, branché : {pid:04X}) : restauration refusée",
+                "Backup of another keyboard (PID {:04X}, connected: {pid:04X}): restore refused",
                 backup.info.pid
             )));
         }
         if backup.fn_keys.is_some() {
             // UNVERIFIED-HW: the site never writes the Fn layer of this model.
             return Err(WriteError::Refused(
-                "La sauvegarde contient une couche Fn, jamais écrite sur ce modèle : \
-                 restauration refusée"
+                "The backup contains an Fn layer, never written on this model: \
+                 restore refused"
                     .into(),
             ));
         }
         let dir = self
             .backup_dir
             .as_ref()
-            .ok_or_else(|| WriteError::Refused("Dossier des sauvegardes inconnu".into()))?;
+            .ok_or_else(|| WriteError::Refused("Backup folder unknown".into()))?;
         let before = backups::save_pre_restore(dir, base).map_err(|e| {
             WriteError::Refused(format!(
-                "Sauvegarde de l'état actuel impossible : restauration refusée ({})",
+                "Cannot save current state: restore refused ({})",
                 french(&e)
             ))
         })?;
@@ -783,14 +780,14 @@ impl<P: Port> Manager<P> {
     }
 
     // UNVERIFIED-HW: see `Request::FactoryReset`.
-    /// The keyboard's current state is saved first (`…-avant-restauration.json`, so
-    /// « Restaurer » can undo the reset); no backup, no reset. Then the reset is sent and
+    /// The keyboard's current state is saved first (`…-pre-restore.json`, so
+    /// "Restore" can undo the reset); no backup, no reset. Then the reset is sent and
     /// everything is read again.
     fn factory_reset(&mut self, kind: ResetKind) {
         let result = self.reset_and_read(kind);
         match result {
             Ok(before) => self.events.push(Event::Notice(format!(
-                "Remise à zéro envoyée (état précédent gardé dans {before})"
+                "Factory reset sent (previous state kept in {before})"
             ))),
             Err(e) => self.report_write_error(e),
         }
@@ -804,10 +801,10 @@ impl<P: Port> Manager<P> {
         let dir = self
             .backup_dir
             .as_ref()
-            .ok_or_else(|| WriteError::Refused("Dossier des sauvegardes inconnu".into()))?;
+            .ok_or_else(|| WriteError::Refused("Backup folder unknown".into()))?;
         let before = backups::save_pre_restore(dir, base).map_err(|e| {
             WriteError::Refused(format!(
-                "Sauvegarde de l'état actuel impossible : remise à zéro refusée ({})",
+                "Cannot save current state: factory reset refused ({})",
                 french(&e)
             ))
         })?;
@@ -822,7 +819,7 @@ impl<P: Port> Manager<P> {
         let read = kb.read_snapshot();
         let fresh = read.map_err(|e| {
             self.disconnect();
-            WriteError::Interrupted(format!("relecture impossible ({})", french(&e)))
+            WriteError::Interrupted(format!("read-back failed ({})", french(&e)))
         })?;
         // the reset changed the effect: the colour written earlier no longer applies
         self.written_led = None;
@@ -843,13 +840,13 @@ impl<P: Port> Manager<P> {
         match kb.set_profile(n) {
             Ok(true) => self.read_all(),
             Ok(false) => self.events.push(Event::Failed(format!(
-                "Le clavier n'a pas pris le profil {n}"
+                "The keyboard did not accept profile {n}"
             ))),
             Err(e) => self.events.push(Event::Failed(french(&e))),
         }
     }
 
-    /// `SET_LED_EFFECT` alone (same checks and backup rule as « Appliquer »); ignored
+    /// `SET_LED_EFFECT` alone (same checks and backup rule as "Apply"); ignored
     /// while a live stream runs, which owns the lighting.
     fn preview_led(&mut self, led: &LedEffect) {
         if self.live.is_some() {
@@ -888,7 +885,7 @@ impl<P: Port> Manager<P> {
             Ok(stored) => {
                 self.live = Some(stored);
                 if let Some(path) = &self.marker {
-                    crate::settings::set_live_marker_in(path, Some("en cours"));
+                    crate::settings::set_live_marker_in(path, Some("in progress"));
                 }
                 self.events.push(Event::LiveStarted(true));
             }
@@ -905,7 +902,7 @@ impl<P: Port> Manager<P> {
         }
         let Some(kb) = self.kb.as_mut() else { return };
         if let Err(e) = kb.send_frame(frame, amplitude) {
-            let message = format!("Effet en direct interrompu : {}", french(&e));
+            let message = format!("Live effect interrupted: {}", french(&e));
             if !self.still_answers() {
                 self.disconnect();
             } else {
@@ -931,7 +928,7 @@ impl<P: Port> Manager<P> {
                 }
             }
             Err(e) => self.events.push(Event::Failed(format!(
-                "Éclairage enregistré non rétabli : {}",
+                "Stored lighting not restored: {}",
                 french(&e)
             ))),
         }
@@ -951,7 +948,7 @@ impl<P: Port> Manager<P> {
         match kb.read_key_depths() {
             Ok(d) => self.events.push(Event::Depths(Box::new(d))),
             Err(e) => self.events.push(Event::Failed(format!(
-                "Profondeur des touches illisible : {}",
+                "Key depths unreadable: {}",
                 french(&e)
             ))),
         }
@@ -1016,7 +1013,7 @@ impl<P: Port> Manager<P> {
                 Ok(Some(report)) => self.events.push(Event::Axis(report)),
                 Ok(None) => break,
                 Err(e) => {
-                    let message = format!("Flux du clavier interrompu : {}", french(&e));
+                    let message = format!("Keyboard stream interrupted: {}", french(&e));
                     if !self.still_answers() {
                         self.disconnect();
                     } else {
@@ -1041,7 +1038,7 @@ impl<P: Port> Manager<P> {
             && let Err(e) = kb.write_led_effect(&base.led_effect)
         {
             self.events.push(Event::Failed(format!(
-                "Éclairage enregistré non rétabli : {}",
+                "Stored lighting not restored: {}",
                 french(&e)
             )));
         }

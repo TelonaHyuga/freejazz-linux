@@ -1,5 +1,5 @@
 //! What each key shows: the character Windows types for it in the current layout
-//! (AZERTY on the author's setup), French names for the keys that type no character, and the
+//! (AZERTY on the author's setup), English names for the keys that type no character, and the
 //! name of the action a remapped key sends.
 
 use std::collections::HashMap;
@@ -91,7 +91,7 @@ fn types_a_character(hid: u8) -> bool {
     matches!(hid, 0x04..=0x27 | 0x2D..=0x38 | 0x64)
 }
 
-/// French names of the keys that type no character.
+/// English names of the keys that type no character.
 fn fixed_name(hid: u8) -> Option<&'static str> {
     const F: [&str; 12] = [
         "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12",
@@ -101,43 +101,43 @@ fn fixed_name(hid: u8) -> Option<&'static str> {
     ];
     const NUMPAD: [&str; 10] = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
     Some(match hid {
-        0x28 => "Entrée",
-        0x29 => "Échap",
-        0x2A => "Retour",
+        0x28 => "Enter",
+        0x29 => "Esc",
+        0x2A => "Backspace",
         0x2B => "Tab",
-        0x2C => "Espace",
-        0x39 => "Verr maj",
+        0x2C => "Space",
+        0x39 => "Caps Lock",
         0x3A..=0x45 => F[(hid - 0x3A) as usize],
-        0x46 => "Impr écran",
-        0x47 => "Arrêt défil",
+        0x46 => "Print Screen",
+        0x47 => "Scroll Lock",
         0x48 => "Pause",
-        0x49 => "Inser",
-        0x4A => "Début",
-        0x4B => "Pg préc",
-        0x4C => "Suppr",
-        0x4D => "Fin",
-        0x4E => "Pg suiv",
+        0x49 => "Insert",
+        0x4A => "Home",
+        0x4B => "PgUp",
+        0x4C => "Del",
+        0x4D => "End",
+        0x4E => "PgDn",
         0x4F => "→",
         0x50 => "←",
         0x51 => "↓",
         0x52 => "↑",
-        0x53 => "Verr num",
+        0x53 => "Num Lock",
         0x54 => "/",
         0x55 => "*",
         0x56 => "−",
         0x57 => "+",
-        0x58 => "Entrée",
+        0x58 => "Enter",
         0x59..=0x62 => NUMPAD[(hid - 0x59) as usize],
         0x63 => ".",
         0x65 => "Menu",
         0x68..=0x73 => F_HIGH[(hid - 0x68) as usize],
-        0x7F => "Muet",
+        0x7F => "Mute",
         0x80 => "Volume +",
         0x81 => "Volume −",
         0xE0 | 0xE4 => "Ctrl",
-        0xE1 | 0xE5 => "Maj",
+        0xE1 | 0xE5 => "Shift",
         0xE2 => "Alt",
-        0xE6 => "Alt Gr",
+        0xE6 => "AltGr",
         0xE3 | 0xE7 => "Win",
         _ => return None,
     })
@@ -175,8 +175,6 @@ pub(crate) struct Keycode {
     pub value: u16,
     #[serde(default)]
     pub param1: Option<u8>,
-    #[serde(default)]
-    pub fr: Option<String>,
 }
 
 pub(crate) fn keycodes() -> &'static [Keycode] {
@@ -210,7 +208,7 @@ impl Labels {
                 chars(hid).or_else(|| keycode("KEYBOARD", hid as u16, None).map(|k| k.name.clone()))
             } else {
                 keycode("KEYBOARD", hid as u16, None)
-                    .map(|k| k.fr.clone().unwrap_or(k.name.clone()))
+                    .map(|k| k.name.clone())
             };
             if let Some(label) = label {
                 by_hid.insert(hid, label);
@@ -234,7 +232,7 @@ impl Labels {
     fn usage(&self, usage: u8) -> String {
         self.hid(usage)
             .map(str::to_owned)
-            .unwrap_or_else(|| format!("Touche 0x{usage:02X}"))
+            .unwrap_or_else(|| format!("Key 0x{usage:02X}"))
     }
 
     /// What the key shows: the label of what it sends when it is remapped, else its
@@ -245,17 +243,17 @@ impl Labels {
             KeyKind::Keyboard {
                 modifiers: 0,
                 usage: 0,
-            } => "Désactivée".to_owned(),
+            } => "Disabled".to_owned(),
             KeyKind::Keyboard { modifiers, usage } => {
                 let mut parts: Vec<String> = Vec::new();
                 for (bit, name) in [
                     (0x01, "Ctrl"),
-                    (0x02, "Maj"),
+                    (0x02, "Shift"),
                     (0x04, "Alt"),
                     (0x08, "Win"),
                     (0x10, "Ctrl"),
-                    (0x20, "Maj"),
-                    (0x40, "Alt Gr"),
+                    (0x20, "Shift"),
+                    (0x40, "AltGr"),
                     (0x80, "Win"),
                 ] {
                     if modifiers & bit != 0 && !parts.iter().any(|p| p == name) {
@@ -274,22 +272,22 @@ impl Labels {
                 parts.join("+")
             }
             KeyKind::Consumer(code) => keycode("CONSUMER_KEY", code, None)
-                .and_then(|k| k.fr.clone())
-                .unwrap_or_else(|| format!("Multimédia 0x{code:X}")),
+                .map(|k| k.name.clone())
+                .unwrap_or_else(|| format!("Multimedia 0x{code:X}")),
             KeyKind::Mouse { kind, value } => keycode("MOUSE", value as u16, Some(kind))
-                .and_then(|k| k.fr.clone())
-                .unwrap_or_else(|| "Souris".to_owned()),
+                .map(|k| k.name.clone())
+                .unwrap_or_else(|| "Mouse".to_owned()),
             KeyKind::Macro { id, .. } => format!("Macro {id}"),
             KeyKind::Dks(slot) => format!("DKS {slot}"),
             KeyKind::Mt(_) => "Mod-Tap".to_owned(),
             KeyKind::Tgl(_) => "Toggle".to_owned(),
             KeyKind::Socd(_) => "SOCD".to_owned(),
             KeyKind::Rs(_) => "RS".to_owned(),
-            KeyKind::Cb(_) => "Combinaison".to_owned(),
-            KeyKind::Func(_) | KeyKind::FuncV2 { .. } => "Fonction".to_owned(),
+            KeyKind::Cb(_) => "Combination".to_owned(),
+            KeyKind::Func(_) | KeyKind::FuncV2 { .. } => "Function".to_owned(),
             KeyKind::End(_) => "END".to_owned(),
             KeyKind::Mpt(_) => "MPT".to_owned(),
-            KeyKind::Unknown(_) => "Action inconnue".to_owned(),
+            KeyKind::Unknown(_) => "Unknown action".to_owned(),
         }
     }
 
@@ -492,13 +490,13 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn labels_are_french_for_keys_without_characters() {
+    fn labels_are_english_for_keys_without_characters() {
         let l = azerty();
-        assert_eq!(l.hid(0x29), Some("Échap"));
-        assert_eq!(l.hid(0x28), Some("Entrée"));
-        assert_eq!(l.hid(0xE1), Some("Maj"));
-        assert_eq!(l.hid(0x4C), Some("Suppr"));
-        assert_eq!(l.hid(0x53), Some("Verr num"));
+        assert_eq!(l.hid(0x29), Some("Esc"));
+        assert_eq!(l.hid(0x28), Some("Enter"));
+        assert_eq!(l.hid(0xE1), Some("Shift"));
+        assert_eq!(l.hid(0x4C), Some("Del"));
+        assert_eq!(l.hid(0x53), Some("Num Lock"));
         assert_eq!(l.hid(0x14), Some("A"));
         let fn_key = Layout::ak980max().key(85).unwrap();
         assert_eq!(l.default_label(fn_key), "Fn");
@@ -511,18 +509,18 @@ pub(crate) mod tests {
         let l = azerty();
         let label = |i: u8| l.key_label(layout.key(i).unwrap(), snapshot.keys.0[i as usize]);
         // The tested unit has six nav keycaps moved, with the keys remapped to match.
-        assert_eq!(label(108), "Suppr"); // PgDn position
-        assert_eq!(label(99), "Inser");
-        assert_eq!(label(103), "Impr écran");
-        assert_eq!(label(104), "Pg préc");
-        assert_eq!(label(105), "Pg suiv");
-        assert_eq!(label(106), "Début");
+        assert_eq!(label(108), "Del"); // PgDn position
+        assert_eq!(label(99), "Insert");
+        assert_eq!(label(103), "Print Screen");
+        assert_eq!(label(104), "PgUp");
+        assert_eq!(label(105), "PgDn");
+        assert_eq!(label(106), "Home");
         // Default keys: their own label in the layout.
-        assert_eq!(label(0), "Échap");
+        assert_eq!(label(0), "Esc");
         assert_eq!(label(33), "A"); // QWERTY Q position on AZERTY
         assert_eq!(label(17), "1\n&");
         assert_eq!(label(54), "H"); // remapped to its own usage
-        assert_eq!(label(64), "Maj");
+        assert_eq!(label(64), "Shift");
     }
 
     #[test]
@@ -542,12 +540,12 @@ pub(crate) mod tests {
                 modifiers: 0x03,
                 usage: 0x1E
             }),
-            "Ctrl+Maj+&"
+            "Ctrl+Shift+&"
         );
-        assert_eq!(label(KeyKind::Consumer(0xCD)), "Lecture/Pause");
+        assert_eq!(label(KeyKind::Consumer(0xCD)), "Play/Pause");
         assert_eq!(
             label(KeyKind::Mouse { kind: 1, value: 2 }),
-            "Bouton droit de la souris"
+            "Right mouse button"
         );
         assert_eq!(
             label(KeyKind::Macro {
@@ -557,7 +555,7 @@ pub(crate) mod tests {
             }),
             "Macro 3"
         );
-        assert_eq!(label(KeyKind::Unknown([0x55, 1, 2, 3])), "Action inconnue");
+        assert_eq!(label(KeyKind::Unknown([0x55, 1, 2, 3])), "Unknown action");
     }
 
     #[cfg(windows)]

@@ -1,4 +1,4 @@
-//! « Touches avancées »: DKS, Mod-Tap, Toggle, SOCD and Rappy Snappy. Pick keys on the
+//! « Advanced Keys »: DKS, Mod-Tap, Toggle, SOCD and Rappy Snappy. Pick keys on the
 //! keyboard, pick a kind here; each writes the key entry and, for DKS, the DKS table.
 
 pub mod dks;
@@ -111,7 +111,7 @@ fn usage_name(labels: &Labels, usage: u8) -> String {
         .unwrap_or_else(|| format!("0x{usage:02X}"))
 }
 
-/// A drop-down of keyboard usages; true when changed. `none` adds « Aucune ».
+/// A drop-down of keyboard usages; true when changed. `none` adds "None".
 fn usage_picker(
     ui: &mut Ui,
     labels: &Labels,
@@ -121,7 +121,7 @@ fn usage_picker(
 ) -> bool {
     let mut changed = false;
     let text = if *usage == 0 && none {
-        "Aucune".to_owned()
+        "None".to_owned()
     } else {
         usage_name(labels, *usage)
     };
@@ -129,7 +129,7 @@ fn usage_picker(
         .selected_text(text)
         .width(190.0)
         .show_ui(ui, |ui| {
-            if none && ui.selectable_label(*usage == 0, "Aucune").clicked() {
+            if none && ui.selectable_label(*usage == 0, "None").clicked() {
                 *usage = 0;
                 changed = true;
             }
@@ -137,8 +137,8 @@ fn usage_picker(
                 let u = k.value as u8;
                 if u != 0
                     && ui
-                        .selectable_label(*usage == u, usage_name(labels, u))
-                        .clicked()
+                    .selectable_label(*usage == u, usage_name(labels, u))
+                    .clicked()
                 {
                     *usage = u;
                     changed = true;
@@ -151,27 +151,27 @@ fn usage_picker(
 fn detail(labels: &Labels, a: KeyAction) -> String {
     match a.kind() {
         KeyKind::Mt([hold, tap, units]) => format!(
-            "Mod-Tap : clic {}, maintien {} ({} ms)",
+            "Mod-Tap: tap {}, hold {} ({} ms)",
             usage_name(labels, tap),
             usage_name(labels, hold),
             u16::from(units) * 10
         ),
-        KeyKind::Tgl(u) => format!("Toggle : {}", usage_name(labels, u)),
+        KeyKind::Tgl(u) => format!("Toggle: {}", usage_name(labels, u)),
         KeyKind::Socd([m, a, b]) => format!(
-            "SOCD {} / {} : {}",
+            "SOCD {} / {}: {}",
             usage_name(labels, a),
             usage_name(labels, b),
             socd::MODES
                 .iter()
                 .find(|(v, _)| *v == m)
-                .map_or("mode inconnu", |(_, n)| n)
+                .map_or("unknown mode", |(_, n)| n)
         ),
         KeyKind::Rs([_, a, b]) => format!(
             "Rappy Snappy {} / {}",
             usage_name(labels, a),
             usage_name(labels, b)
         ),
-        KeyKind::Dks(s) => format!("DKS, emplacement {s}"),
+        KeyKind::Dks(s) => format!("DKS, slot {s}"),
         _ => String::new(),
     }
 }
@@ -236,18 +236,18 @@ pub fn show(
             hint(
                 ui,
                 p,
-                "Un clic envoie une touche, un maintien en envoie une autre.",
+                "A tap sends one key, a hold sends another.",
             );
             if keys.is_empty() {
                 select_hint(ui, p);
             } else {
-                row(ui, p, "Touche envoyée sur un clic", |ui| {
+                row(ui, p, "Key sent on tap", |ui| {
                     usage_picker(ui, &labels, "mt_tap", &mut ui_state.mt_tap, false)
                 });
-                row(ui, p, "Touche envoyée en maintien", |ui| {
+                row(ui, p, "Key sent on hold", |ui| {
                     usage_picker(ui, &labels, "mt_hold", &mut ui_state.mt_hold, false)
                 });
-                row(ui, p, "Durée du maintien", |ui| {
+                row(ui, p, "Hold duration", |ui| {
                     ui.add(
                         egui::Slider::new(&mut ui_state.mt_ms, mod_tap::MIN_MS..=mod_tap::MAX_MS)
                             .step_by(10.0)
@@ -267,13 +267,13 @@ pub fn show(
             hint(
                 ui,
                 p,
-                "Un clic maintient la touche enfoncée jusqu'au clic suivant ; un appui long \
-                 se comporte normalement.",
+                "A tap keeps the key held down until the next tap; a long press behaves \
+                 normally.",
             );
             if keys.is_empty() {
                 select_hint(ui, p);
             } else {
-                row(ui, p, "Touche à maintenir", |ui| {
+                row(ui, p, "Key to hold", |ui| {
                     usage_picker(ui, &labels, "tgl", &mut ui_state.tgl, false)
                 });
                 if assign_button(ui, p, keys.len()) {
@@ -287,10 +287,10 @@ pub fn show(
                 ui,
                 p,
                 if is_socd {
-                    "Deux touches opposées (par exemple Q et D) : que se passe-t-il quand les \
-                     deux sont enfoncées ?"
+                    "Two opposing keys (for example Q and D): what happens when both are \
+                     pressed?"
                 } else {
-                    "Deux touches opposées : la plus enfoncée l'emporte."
+                    "Two opposing keys: the one pressed deeper wins."
                 },
             );
             let pair: Option<(&KeyDef, &KeyDef)> = match keys.as_slice() {
@@ -301,11 +301,11 @@ pub fn show(
                 None => hint(
                     ui,
                     p,
-                    "Sélectionnez exactement deux touches sur le clavier.",
+                    "Select exactly two keys on the keyboard.",
                 ),
                 Some((a, b)) => {
                     let (na, nb) = (usage_name(&labels, a.hid), usage_name(&labels, b.hid));
-                    heading(ui, p, &format!("Paire : {na} et {nb}"));
+                    heading(ui, p, &format!("Pair: {na} and {nb}"));
                     if is_socd {
                         ui.horizontal_wrapped(|ui| {
                             ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
@@ -316,7 +316,7 @@ pub fn show(
                             }
                         });
                     }
-                    if button(ui, p, ButtonKind::Primary, None, "Créer la paire", true).clicked() {
+                    if button(ui, p, ButtonKind::Primary, None, "Create pair", true).clicked() {
                         // the two keys leave any pair or DKS they were in
                         for k in [a, b] {
                             remove(&mut edited.keys, &mut edited.dks, layout, k.index);
@@ -349,7 +349,7 @@ pub fn show(
         );
         if skipped > 0 {
             state.notice = Some(format!(
-                "{skipped} touche(s) à action inconnue laissée(s) inchangée(s)"
+                "{skipped} key(s) with unknown action left unchanged"
             ));
         }
     }
@@ -371,21 +371,21 @@ pub fn show(
             (
                 k.index,
                 format!(
-                    "{} : {}",
+                    "{}: {}",
                     labels.default_label(k).replace('\n', " "),
                     detail(&labels, edited.keys.0[usize::from(k.index)])
                 ),
             )
         })
         .collect();
-    heading(ui, p, "Touches avancées sur le clavier");
+    heading(ui, p, "Advanced keys on the keyboard");
     if list.is_empty() {
-        hint(ui, p, "Aucune touche avancée.");
+        hint(ui, p, "No advanced keys.");
     }
     let mut delete = None;
     for (index, text) in &list {
         ui.horizontal(|ui| {
-            if chip(ui, p, "Supprimer", false).clicked() {
+            if chip(ui, p, "Delete", false).clicked() {
                 delete = Some(*index);
             }
             ui.label(RichText::new(text).font(theme::regular(13.0)).color(p.text));
@@ -400,15 +400,15 @@ fn select_hint(ui: &mut Ui, p: &Palette) {
     hint(
         ui,
         p,
-        "Sélectionnez une ou plusieurs touches sur le clavier.",
+        "Select one or more keys on the keyboard.",
     );
 }
 
 fn assign_button(ui: &mut Ui, p: &Palette, n: usize) -> bool {
     let label = if n == 1 {
-        "Assigner à la touche".to_owned()
+        "Assign to key".to_owned()
     } else {
-        format!("Assigner aux {n} touches")
+        format!("Assign to {n} keys")
     };
     button(ui, p, ButtonKind::Primary, None, &label, true).clicked()
 }
@@ -424,13 +424,13 @@ fn dks_tab(
     hint(
         ui,
         p,
-        "Jusqu'à quatre touches envoyées selon la profondeur de l'appui.",
+        "Up to four keys sent depending on the depth of the press.",
     );
     let [key] = keys else {
         if keys.is_empty() {
             select_hint(ui, p);
         } else {
-            hint(ui, p, "Sélectionnez une seule touche pour son DKS.");
+            hint(ui, p, "Select a single key for its DKS.");
         }
         return;
     };
@@ -444,17 +444,17 @@ fn dks_tab(
     let entry = slot.and_then(|s| edited.dks.0.iter_mut().find(|e| e.index == s));
     let Some(entry) = entry else {
         if slot.is_some() {
-            hint(ui, p, "Cette touche renvoie à un DKS absent de la table.");
+            hint(ui, p, "This key references a DKS missing from the table.");
         }
         if button(
             ui,
             p,
             ButtonKind::Primary,
             None,
-            "Créer un DKS sur cette touche",
+            "Create a DKS on this key",
             true,
         )
-        .clicked()
+            .clicked()
         {
             // out of any pair or previous DKS first (frees its slot when unused)
             remove(&mut edited.keys, &mut edited.dks, layout, *key);
@@ -465,23 +465,23 @@ fn dks_tab(
                     ui_state.error = None;
                 }
                 None => {
-                    ui_state.error = Some("Les 64 emplacements DKS sont utilisés.".to_owned());
+                    ui_state.error = Some("All 64 DKS slots are in use.".to_owned());
                 }
             }
         }
         return;
     };
 
-    heading(ui, p, &format!("DKS, emplacement {}", entry.index));
+    heading(ui, p, &format!("DKS, slot {}", entry.index));
     let (mut start, mut bottom) = (
         f32::from(entry.make[0]) / 10.0,
         f32::from(entry.make[1]) / 10.0,
     );
     let mut moved = false;
-    row(ui, p, "Début de course", |ui| {
+    row(ui, p, "Start of travel", |ui| {
         moved |= mm_slider_step(ui, &mut start, 0.1, (max_trip - 0.1).max(0.1), DKS_STEP_MM);
     });
-    row(ui, p, "Fond de touche", |ui| {
+    row(ui, p, "Bottom of key", |ui| {
         moved |= mm_slider_step(ui, &mut bottom, 0.2, max_trip, DKS_STEP_MM);
     });
     if moved {
@@ -491,7 +491,7 @@ fn dks_tab(
             (bottom * 10.0).round() as u8,
             max_trip,
         )
-        .err();
+            .err();
     }
 
     egui::Grid::new("dks_grid")

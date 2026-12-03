@@ -41,7 +41,7 @@ pub fn keyboard(labels: &Labels) -> Vec<Entry> {
             let label = labels
                 .hid(usage)
                 .map(|l| l.replace('\n', " "))
-                .unwrap_or_else(|| k.fr.clone().unwrap_or_else(|| k.name.clone()));
+                .unwrap_or_else(|| k.name.clone());
             Entry::new(
                 label,
                 &k.name,
@@ -59,7 +59,7 @@ pub fn media() -> Vec<Entry> {
         .iter()
         .filter(|k| k.page == "CONSUMER_KEY")
         .map(|k| {
-            let label = k.fr.clone().unwrap_or_else(|| k.name.clone());
+            let label = k.name.clone();
             Entry::new(label, "", KeyAction::from_kind(KeyKind::Consumer(k.value)))
         })
         .collect()
@@ -70,7 +70,7 @@ pub fn mouse() -> Vec<Entry> {
         .iter()
         .filter(|k| k.page == "MOUSE")
         .map(|k| {
-            let label = k.fr.clone().unwrap_or_else(|| k.name.clone());
+            let label = k.name.clone();
             let kind = KeyKind::Mouse {
                 kind: k.param1.unwrap_or(1),
                 value: k.value as u8,
@@ -102,7 +102,7 @@ pub fn macros(macros: &Macros) -> Vec<Entry> {
         .collect()
 }
 
-/// A key that no longer has its own function: anything but « Par défaut » and the
+/// A key that no longer has its own function: anything but "Default" and the
 /// usage the keycap carries (the site counts that one as unmodified).
 pub fn is_remapped(action: KeyAction, key: &KeyDef) -> bool {
     match action.kind() {
@@ -133,9 +133,9 @@ mod tests {
         assert_eq!(volume.action.raw, [0x03, 0xE9, 0x00, 0x00]);
         let mouse = mouse();
         assert_eq!(mouse.len(), 7);
-        let left = mouse.iter().find(|e| e.label.contains("gauche")).unwrap();
+        let left = mouse.iter().find(|e| e.label.contains("left")).unwrap();
         assert_eq!(left.action.raw, [0x01, 1, 1, 0]);
-        let wheel_down = mouse.iter().find(|e| e.label.contains("bas")).unwrap();
+        let wheel_down = mouse.iter().find(|e| e.label.contains("down")).unwrap();
         assert_eq!(wheel_down.action.raw, [0x01, 3, 255, 0]);
         // the A key sends usage 4
         assert!(kb.iter().any(|e| e.action.raw == [0x02, 0, 0x04, 0]));
@@ -177,4 +177,4 @@ mod tests {
             z
         ));
     }
-}
+}   

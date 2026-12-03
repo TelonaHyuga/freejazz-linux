@@ -1,5 +1,5 @@
 //! The interface: layout A (navigation on the left, header, keyboard on top of the
-//! section panel, bottom bar with « Appliquer »).
+//! section panel, bottom bar with "Apply").
 
 pub mod bottom_bar;
 pub mod header;
@@ -23,7 +23,7 @@ pub enum UiAction {
     Apply,
     Revert,
     Reload,
-    /// « Restaurer la dernière sauvegarde » after an interrupted write.
+    /// "Restore latest backup" after an interrupted write.
     RestoreLatest,
     DismissError,
 }
@@ -46,14 +46,14 @@ pub fn section_icon(section: Section) -> &'static str {
 /// One-line description under the section title.
 pub fn section_blurb(section: Section) -> &'static str {
     match section {
-        Section::Keys => "Réassignez chaque touche : lettres, multimédia, souris, macros.",
-        Section::Lighting => "Effets intégrés, couleurs touche par touche et dessins enregistrés.",
-        Section::Live => "Effets calculés par Freejazz et envoyés en continu au clavier.",
-        Section::Macros => "Enregistrez des séquences de touches avec leurs délais.",
-        Section::Performance => "Point de déclenchement, Rapid Trigger et zones mortes.",
-        Section::Advanced => "DKS, Mod-Tap, Toggle, SOCD et RS.",
-        Section::Settings => "Fréquence d'envoi, mode stabilité, calibrage automatique.",
-        Section::Test => "Testez chaque touche et calibrez les switchs.",
+        Section::Keys => "Reassign every key: letters, multimedia, mouse, macros.",
+        Section::Lighting => "Built-in effects, per-key colours and saved designs.",
+        Section::Live => "Effects computed by Freejazz and streamed to the keyboard.",
+        Section::Macros => "Record key sequences with their delays.",
+        Section::Performance => "Actuation point, Rapid Trigger and dead zones.",
+        Section::Advanced => "DKS, Mod-Tap, Toggle, SOCD and RS.",
+        Section::Settings => "Report rate, stability mode, auto-calibration.",
+        Section::Test => "Test every key and calibrate the switches.",
     }
 }
 
