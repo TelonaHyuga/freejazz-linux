@@ -7,7 +7,9 @@
 
  Copyright (c): TelonaHyuga
 
+
  Build cli: cargo build --release -p freejazz-cli
+ 
  Build gui: cargo build --release -p freejazz
 # Freejazz
 
